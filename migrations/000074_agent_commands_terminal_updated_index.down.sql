@@ -1,0 +1,1 @@
+DROP INDEX CONCURRENTLY agent_commands_terminal_updated_idx;

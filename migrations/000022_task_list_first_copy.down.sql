@@ -1,0 +1,9 @@
+ALTER TABLE tasks DROP COLUMN IF EXISTS diff_precheck;
+ALTER TABLE tasks DROP COLUMN IF EXISTS manifest_producer_worker_id;
+ALTER TABLE tasks DROP COLUMN IF EXISTS manifest_commit_marker;
+ALTER TABLE tasks DROP COLUMN IF EXISTS manifest_produced_shards;
+ALTER TABLE tasks DROP COLUMN IF EXISTS manifest_state;
+ALTER TABLE tasks DROP COLUMN IF EXISTS manifest_version;
+ALTER TABLE tasks DROP COLUMN IF EXISTS manifest_storage_fs;
+ALTER TABLE tasks DROP COLUMN IF EXISTS list_first_type;
+ALTER TABLE tasks DROP COLUMN IF EXISTS list_first_copy;

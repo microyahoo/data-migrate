@@ -1,0 +1,7 @@
+BEGIN;
+
+ALTER TABLE workers ADD COLUMN IF NOT EXISTS local_mount_points JSONB NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE workers ADD COLUMN IF NOT EXISTS local_mount_checked_at TIMESTAMPTZ;
+ALTER TABLE workers ADD COLUMN IF NOT EXISTS local_mount_check_error TEXT NOT NULL DEFAULT '';
+
+COMMIT;

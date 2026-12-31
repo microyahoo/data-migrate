@@ -1,0 +1,522 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #3154d6;
+  --color-brand-border: #afc3fc;
+  --color-teal: #087878;
+  --color-teal-bg: #e3f6f6;
+  --color-teal-border: #94d9d6;
+  --color-violet: #7044bc;
+  --color-violet-bg: #f0eaff;
+  --color-warn-border: #f4d38c;
+  --color-danger-text: #99202e;
+  --color-brand-hover: #213fae;
+  --color-page: #f4f6fb;
+  --color-card: #ffffff;
+  --color-border: #e1e6ef;
+  --color-border-strong: #ced6e4;
+  --color-running: #117951;
+  --color-queued: #b26a18;
+  --color-completed: #15805e;
+  --color-failed: #c32942;
+  --color-text: #142139;
+  --color-text-sub: #43536b;
+  --color-text-hint: #75859d;
+  /* 正文与次要文字的中间档：页面里裸用 #283a54 / #5c6c84 的地方改用这个。 */
+  --color-text-body: #283a54;
+  /* 标签与辅助说明。#75859d 在白底上只有 2.6:1，11px 标签不达标，改用这一档。 */
+  --color-text-muted: #5c6c84;
+  /* 指标块的浅底。 */
+  --color-surface-sub: #f1f5fa;
+  /* 警告态：筛选计数、归档失败提示。 */
+  --color-warn: #905100;
+  --color-warn-bg: #fff7df;
+  /* 成功态与选中态的浅底。 */
+  --color-success: #117951;
+  --color-success-bg: #e6f8f0;
+  --color-success-text: #116341;
+  --color-info-bg: #eaf0ff;
+  --color-danger-bg: #fff1f3;
+  --color-danger-border: #f6b8c2;
+
+  --font-sans: "Avenir Next", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-serif: var(--font-sans);
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius-card: 12px;
+  --radius-control: 7px;
+  --shadow-card: 0 2px 5px #172b4d08;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-page);
+  color: #142139;
+  font-family: "Avenir Next", "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, .dm-side-brand, .dm-service-heading {
+  font-family: var(--font-sans);
+  letter-spacing: 0.015em;
+}
+
+code, pre, kbd, samp, .font-mono {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+::selection {
+  background: rgba(49, 84, 214, 0.2);
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #afbdd0; border: 2px solid #f4f6fb; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #75859d; }
+
+.dm-page-scroll {
+  min-width: 0;
+  overscroll-behavior: contain;
+}
+
+.dm-form-surface {
+  min-width: 960px;
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+.dm-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.dm-card-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.dm-data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: auto;
+}
+
+.dm-data-table th,
+.dm-data-table td {
+  position: relative;
+  white-space: nowrap;
+}
+
+/* Opt back into wrapping for cells that explicitly ask to break long text
+   (paths, error messages). Keeps nowrap as the default for data columns. */
+.dm-data-table .break-all,
+.dm-data-table .break-words,
+.dm-data-table .whitespace-normal,
+.dm-data-table .whitespace-pre-wrap {
+  white-space: normal;
+}
+
+.dm-data-table .whitespace-pre-wrap {
+  white-space: pre-wrap;
+}
+
+.dm-data-table .dm-pin-1,
+.dm-data-table .dm-pin-2,
+.dm-data-table .dm-pin-right {
+  position: sticky;
+  background: #ffffff;
+}
+
+.dm-data-table .dm-pin-1 {
+  left: 0;
+  min-width: var(--dm-pin-1-width);
+  width: var(--dm-pin-1-width);
+  z-index: 2;
+}
+
+.dm-data-table .dm-pin-2 {
+  left: var(--dm-pin-1-width);
+  min-width: var(--dm-pin-2-width);
+  width: var(--dm-pin-2-width);
+  box-shadow: 8px 0 10px -10px rgba(23, 43, 77, 0.35);
+  z-index: 2;
+}
+
+.dm-data-table .dm-pin-right {
+  right: 0;
+  min-width: var(--dm-pin-right-width);
+  width: var(--dm-pin-right-width);
+  box-shadow: -8px 0 10px -10px rgba(23, 43, 77, 0.35);
+  z-index: 2;
+  white-space: nowrap;
+}
+
+.dm-data-table thead .dm-pin-1,
+.dm-data-table thead .dm-pin-2,
+.dm-data-table thead .dm-pin-right {
+  background: #f7f9fc;
+  z-index: 4;
+}
+
+.dm-data-table tbody tr:hover > .dm-pin-1,
+.dm-data-table tbody tr:hover > .dm-pin-2,
+.dm-data-table tbody tr:hover > .dm-pin-right {
+  background: #f1f5fa;
+}
+
+.dm-data-table .dm-pin-1 > *,
+.dm-data-table .dm-pin-2 > *,
+.dm-data-table .dm-pin-right > * {
+  position: relative;
+  z-index: 1;
+}
+
+.dm-table-tasks {
+  --dm-pin-1-width: 40px;
+  --dm-pin-2-width: 220px;
+  --dm-pin-right-width: 184px;
+  min-width: 1280px;
+}
+
+.dm-table-workers {
+  --dm-pin-1-width: 40px;
+  --dm-pin-2-width: 220px;
+  min-width: 1180px;
+}
+
+.dm-table-workers tbody .dm-pin-2:is(:hover, :focus-within) {
+  z-index: 5;
+}
+
+.dm-table-workers .dm-pin-2 > .group:is(:hover, :focus-within) {
+  z-index: 2;
+}
+
+.dm-table-remotes {
+  --dm-pin-1-width: 180px;
+  --dm-pin-2-width: 96px;
+  /* Pin the action column (复制 / 修改 / 删除) so it stays reachable while the
+     wide data columns scroll horizontally. */
+  --dm-pin-right-width: 190px;
+  /* Fixed layout: the three long-value columns (认证用户 / 路径别名 / 参数) carry
+     min/max widths, which an auto-layout table ignores when sizing columns to
+     their longest cell. Fixed layout honors the widths below, so one verbose
+     parameter dump can no longer stretch the whole table. */
+  table-layout: fixed;
+  min-width: 1260px;
+}
+
+/* Column widths for .dm-table-remotes, in source order: 名称, 类型, SFTP, 区域,
+   参数, 认证用户, 路径别名, 同步状态, 创建时间, 操作. The pinned first two and
+   the trailing action column take their width from the variables above, so only
+   the scrolling middle columns are declared here.
+   认证用户 stays narrow: its cell shows the count above at most two names and
+   an ellipsis, always on two lines, with the full list on the tooltip, so
+   neither the width nor the row height grows with the number of users. */
+.dm-table-remotes th:nth-child(3),
+.dm-table-remotes td:nth-child(3) { width: 84px; }
+.dm-table-remotes th:nth-child(4),
+.dm-table-remotes td:nth-child(4) { width: 108px; }
+.dm-table-remotes th:nth-child(5),
+.dm-table-remotes td:nth-child(5) { width: 250px; }
+.dm-table-remotes th:nth-child(6),
+.dm-table-remotes td:nth-child(6) { width: 170px; }
+.dm-table-remotes th:nth-child(7),
+.dm-table-remotes td:nth-child(7) { width: 200px; }
+.dm-table-remotes th:nth-child(8),
+.dm-table-remotes td:nth-child(8) { width: 116px; }
+.dm-table-remotes th:nth-child(9),
+.dm-table-remotes td:nth-child(9) { width: 168px; }
+
+.dm-table-regions {
+  --dm-pin-1-width: 360px;
+  --dm-pin-2-width: 180px;
+  table-layout: fixed;
+  min-width: 1040px;
+}
+
+.dm-table-conflicts {
+  --dm-pin-1-width: 180px;
+  --dm-pin-2-width: 320px;
+  min-width: 1000px;
+}
+
+.dm-table-insight {
+  --dm-pin-1-width: 320px;
+  --dm-pin-2-width: 120px;
+  min-width: 620px;
+}
+
+.dm-shards-scroll {
+  container-type: inline-size;
+}
+
+/* Leave room to reach the action buttons when both pinned columns cannot fit. */
+@container (max-width: 300px) {
+  .dm-table-shards .dm-pin-2 {
+    position: relative;
+    left: auto;
+    box-shadow: none;
+  }
+}
+
+/* Size the expanded row to the scrollport even when the shard columns overflow. */
+.dm-shard-log-panel {
+  position: sticky;
+  left: 0;
+  width: 100cqi;
+  contain: inline-size;
+  white-space: normal;
+}
+
+.dm-table-shards {
+  --dm-pin-1-width: 48px;
+  --dm-pin-2-width: 220px;
+  min-width: 980px;
+}
+
+@media (max-width: 640px) {
+  .dm-side-nav {
+    width: 56px;
+  }
+
+  .dm-side-nav .dm-side-brand,
+  .dm-side-nav .dm-side-version {
+    justify-content: center;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  [data-sidebar-toggle],
+  .dm-side-nav .dm-side-wordmark,
+  .dm-side-nav .dm-side-section,
+  .dm-side-nav .dm-side-label {
+    display: none;
+  }
+
+  .dm-side-nav nav {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .dm-side-nav nav a {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .dm-page-scroll {
+    padding: 12px;
+  }
+
+  .dm-data-table th,
+  .dm-data-table td {
+    white-space: nowrap;
+  }
+
+  .dm-table-remotes {
+    --dm-pin-1-width: 104px;
+    --dm-pin-2-width: 64px;
+  }
+
+  .dm-table-regions {
+    --dm-pin-1-width: 220px;
+    --dm-pin-2-width: 120px;
+  }
+
+  .dm-table-conflicts {
+    --dm-pin-1-width: 120px;
+    --dm-pin-2-width: 180px;
+  }
+
+  .dm-table-insight {
+    --dm-pin-1-width: 200px;
+    --dm-pin-2-width: 100px;
+  }
+
+  .dm-table-shards {
+    --dm-pin-1-width: 40px;
+    --dm-pin-2-width: 180px;
+  }
+}
+
+/* Worker 在线呼吸灯（对齐 mockup .breath-dot） */
+.breath-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #117951;
+  margin-left: 6px;
+  vertical-align: middle;
+  animation: dm-breath 2s ease-in-out infinite;
+}
+@keyframes dm-breath {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(17, 121, 81, 0.45); }
+  50% { opacity: 0.4; box-shadow: 0 0 0 5px rgba(17, 121, 81, 0); }
+}
+
+
+
+main h1 {
+  font-family: var(--font-sans);
+  letter-spacing: 0.02em;
+  font-weight: 700;
+}
+
+.dm-data-table tbody tr {
+  transition: background-color 0.16s ease;
+}
+
+main > * {
+  animation: dm-fade-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes dm-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main > *, .breath-dot { animation: none; }
+}
+
+:focus-visible {
+  outline: 2px solid rgba(49, 84, 214, 0.35);
+  outline-offset: 2px;
+}
+
+.dm-task-stats > button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  height: auto;
+  gap: 2px 7px;
+  padding: 10px 14px;
+  text-align: left;
+  border-radius: 8px;
+  box-shadow: var(--shadow-card);
+}
+
+.dm-task-stats > button > :last-child {
+  grid-column: 1 / -1;
+  font-size: clamp(16px, 2vw, 23px);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.dm-task-stats > button[aria-pressed="true"] {
+  border-color: var(--color-brand);
+  box-shadow: inset 0 -2px var(--color-brand);
+}
+
+.dm-table-tasks.dm-tasks-readonly {
+  --dm-pin-1-width: 248px;
+  --dm-pin-2-width: 110px;
+}
+
+.dm-table-tasks tbody tr:has(input:checked) > td {
+  background-color: var(--color-info-bg);
+}
+
+@media (max-width: 960px) {
+  .dm-table-tasks .dm-pin-right {
+    position: relative;
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .dm-task-stats > button {
+    padding: 7px;
+    column-gap: 4px;
+    font-size: 12px;
+  }
+
+  .dm-table-tasks .dm-pin-2,
+  .dm-table-tasks .dm-pin-1:not(:has(input)) {
+    left: auto;
+    box-shadow: none;
+  }
+}
+
+.dm-table-tasks.dm-tasks-compact {
+  min-width: 860px;
+}
+
+.dm-data-table thead th {
+  background: #f7f9fc;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  letter-spacing: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+input[type="radio"], input[type="checkbox"] {
+  accent-color: var(--color-brand);
+}
+
+.dm-table-tasks .dm-pin-right button {
+  border-color: transparent;
+  padding-inline: 5px;
+}
+
+.dm-table-tasks .dm-pin-right button:hover {
+  border-color: currentColor;
+}
+
+button:not(:disabled), select {
+  cursor: pointer;
+}
+
+.dm-form-surface :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-brand-border);
+  border-color: var(--color-brand);
+}
+
+.dm-form-nav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: 0 4px 12px #172b4d0a;
+}
+
+.dm-form-nav button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  padding: 7px 10px;
+  border-radius: var(--radius-control);
+  color: var(--color-text-sub);
+}
+
+.dm-form-nav button[aria-current="location"],
+.dm-form-nav button:hover, .dm-form-nav button:focus-visible {
+  color: var(--color-brand);
+  background: var(--color-info-bg);
+}
+
+.dm-form-nav button[aria-invalid="true"] {
+  color: var(--color-failed);
+  background: var(--color-danger-bg);
+}

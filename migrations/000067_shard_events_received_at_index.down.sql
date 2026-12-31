@@ -1,0 +1,1 @@
+DROP INDEX CONCURRENTLY shard_events_received_at_idx;

@@ -1,0 +1,22 @@
+[Unit]
+Description=DataFlux Worker Agent
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+# Cron schedules are evaluated in the process-local zone; keep every host in
+# the fleet on the same one so a task fires at the wall clock the user picked.
+Environment=TZ=Asia/Shanghai
+ExecStart=/usr/local/bin/dataflux-agent --config /etc/dataflux/agent.toml
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+KillMode=mixed
+KillSignal=SIGTERM
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target

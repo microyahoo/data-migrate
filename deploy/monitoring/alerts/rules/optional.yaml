@@ -1,0 +1,403 @@
+groups:
+  -
+    name: "dataflux-optional"
+    interval: "15s"
+    rules:
+      -
+        alert: "DataFluxHTTPP95Slow"
+        expr: |-
+          (histogram_quantile(0.95, sum by(namespace,route,le) (
+          rate(dataflux_http_request_duration_seconds_bucket{namespace="dataflux",job="dataflux-metrics",request_kind="api"}[5m])
+          )) > 1) and (sum by(namespace,route) (
+          increase(dataflux_http_request_duration_seconds_count{namespace="dataflux",job="dataflux-metrics",request_kind="api"}[5m])
+          ) >= 20)
+        for: "5m"
+        labels:
+          severity: "warning"
+          category: "optional_diagnostics"
+        annotations:
+          summary: "HTTP普通API耗时过高"
+          description: "1秒仅为普通API初始阈值；上线前按route拆阈值，近5分钟至少20次完成请求。"
+          notification_mode: "state_valid_recovery_required"
+      -
+        alert: "DataFluxDatabaseErrors"
+        expr: |-
+          sum by(namespace,pod,database,pool,operation,error_type) (
+          increase(dataflux_database_errors_total{namespace="dataflux",job="dataflux-metrics",error_type=~"connection|timeout|pool_timeout|pool_exhausted|server"}[5m])
+          ) >= 3
+        for: "1m"
+        labels:
+          severity: "warning"
+          category: "optional_diagnostics"
+        annotations:
+          summary: "PostgreSQL／Redis操作错误持续增长"
+          description: "按database/pool区分，不统计not_found和普通canceled；operation可能嵌套，次数不等于独立事故数。"
+          notification_mode: "state_valid_recovery_required"
+      -
+        alert: "DataFluxPostgresDeadlock"
+        expr: |-
+          sum by(namespace,pod,database,pool,operation) (
+          increase(dataflux_database_errors_total{namespace="dataflux",job="dataflux-metrics",database="postgres",error_type="deadlock"}[5m])
+          ) > 0
+        for: "0s"
+        labels:
+          severity: "warning"
+          category: "optional_diagnostics"
+        annotations:
+          summary: "PostgreSQL发生死锁"
+          description: "滚动5分钟窗口，不将序列化重试与死锁混为一谈。"
+          notification_mode: "state_valid_recovery_required"
+      -
+        alert: "DataFluxPostgresP95Slow"
+        expr: |-
+          (histogram_quantile(0.95, sum by(namespace,pod,database,pool,operation,le) (
+          rate(dataflux_database_operation_duration_seconds_bucket{namespace="dataflux",job="dataflux-metrics",database="postgres",operation!~"acquire|connect|prepare"}[5m])
+          )) > 1) and (sum by(namespace,pod,database,pool,operation) (
+          increase(dataflux_database_operation_duration_seconds_count{namespace="dataflux",job="dataflux-metrics",database="postgres",operation!~"acquire|connect|prepare"}[5m])
+          ) >= 20)
+        for: "5m"
+        labels:
+          severity: "warning"
+          category: "optional_diagnostics"
+        annotations:
+          summary: "postgres操作P95耗时过高"
+          description: "客户端驱动操作耗时，可能包括结果消费、网络和等待，不是纯SQL执行耗时；按operation设置阈值。"
+          notification_mode: "state_valid_recovery_required"
+      -
+        alert: "DataFluxRedisP95Slow"
+        expr: |-
+          (histogram_quantile(0.95, sum by(namespace,pod,database,pool,operation,le) (
+          rate(dataflux_database_operation_duration_seconds_bucket{namespace="dataflux",job="dataflux-metrics",database="redis",operation!~"acquire|connect|prepare"}[5m])
+          )) > 0.1) and (sum by(namespace,pod,database,pool,operation) (
+          increase(dataflux_database_operation_duration_seconds_count{namespace="dataflux",job="dataflux-metrics",database="redis",operation!~"acquire|connect|prepare"}[5m])
+          ) >= 20)
+        for: "5m"
+        labels:
+          severity: "warning"
+          category: "optional_diagnostics"
+        annotations:
+          summary: "redis操作P95耗时过高"
+          description: "客户端驱动操作耗时，可能包括结果消费、网络和等待，不是纯SQL执行耗时；按operation设置阈值。"
+          notification_mode: "state_valid_recovery_required"
+      -
+        alert: "DataFluxPostgresLongOperation"
+        expr: |-
+          round(increase(((sum by(namespace,pod,database,pool,operation) (
+          dataflux_database_operation_duration_seconds_bucket{namespace="dataflux",job="dataflux-metrics",database="postgres",operation!~"acquire|connect|prepare",le="+Inf"}
+          )
+          -
+          sum by(namespace,pod,database,pool,operation) (
+          dataflux_database_operation_duration_seconds_bucket{namespace="dataflux",job="dataflux-metrics",database="postgres",operation!~"acquire|connect|prepare",le="30"}
+          )))[10m:15s])) > 0
+        for: "60s"
+        labels:
+          severity: "warning"
+          category: "optional_diagnostics"
+        annotations:
+          summary: "PostgreSQL有操作超过30秒"
+          description: "最近10分钟内出现耗时超过30秒的数据库操作（触发值=次数，不是秒数，边界处可能±1）。30秒是直方图最大有限桶；P95在高频序列里会被大量快查询稀释，低频序列又达不到20次门槛，本规则都不受影响。按pool/operation定位，具体SQL见 database operation slow 日志。操作结束后才计入，不能发现仍在卡住的查询。"
+          notification_mode: "state_valid_recovery_required"
+      -
+        alert: "DataFluxRedisPoolCongested"
+        expr: |-
+          (sum by(namespace,pod,database,pool) (
+          rate(dataflux_database_pool_wait_duration_seconds_total{namespace="dataflux",job="dataflux-metrics",database="redis"}[5m])
+          ) / sum by(namespace,pod,database,pool) (
+          rate(dataflux_database_pool_waits_total{namespace="dataflux",job="dataflux-metrics",database="redis"}[5m])
+          ) > 0.05) and (sum by(namespace,pod,database,pool) (
+          rate(dataflux_database_pool_waits_total{namespace="dataflux",job="dataflux-metrics",database="redis"}[5m])
+          ) > 0) and (max by(namespace,pod,database,pool) (
+          (dataflux_database_pool_pending_requests{namespace="dataflux",job="dataflux-metrics",database="redis"})
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)
+          ) > 0)
+        for: "5m"
+        labels:
+          severity: "warning"
+          category: "optional_diagnostics"
+        annotations:
+          summary: "Redis连接池等待偏高且仍有排队"
+          description: "有等待时平均等待>50ms且当前仍排队；无等待时0/0不会触发。不把PoolSize参考值当硬限制。"
+          notification_mode: "state_valid_recovery_required"
+      -
+        alert: "DataFluxPostgresPoolBusy"
+        expr: |-
+          (max by(namespace,pod,database,pool) (
+          (dataflux_database_pool_connections{namespace="dataflux",job="dataflux-metrics",database="postgres",state="acquired"})
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)
+          ) / max by(namespace,pod,database,pool) (
+          (dataflux_database_pool_limit{namespace="dataflux",job="dataflux-metrics",database="postgres"})
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)
+          ) > 0.9) and (max by(namespace,pod,database,pool) (
+          (dataflux_database_pool_limit{namespace="dataflux",job="dataflux-metrics",database="postgres"})
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)
+          ) > 0)
+        for: "10m"
+        labels:
+          severity: "warning"
+          category: "optional_diagnostics"
+        annotations:
+          summary: "PostgreSQL连接池持续接近上限"
+          description: "只作持续饱和预警，不据此证明请求超时；PG pool_timeouts包含上下文取消，不能直接解释成连接池耗尽。"
+          notification_mode: "state_valid_recovery_required"
+      -
+        alert: "DataFluxProjectionStopped"
+        expr: |-
+          label_replace(vector(1), "namespace", "dataflux", "", "") unless on(namespace) (max by(namespace) (
+          ((dataflux_observation_projection_enabled{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          ((dataflux_observation_projection_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} > 0) and (time() - dataflux_observation_projection_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} >= 0) and (time() - dataflux_observation_projection_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} <= 120))
+          ) == 1)
+        for: "2m"
+        labels:
+          severity: "warning"
+          category: "optional_diagnostics"
+        annotations:
+          summary: "生命周期归并停止／未启用"
+          description: "空批次也更新成功时间；预期启用，不依赖business_enabled。隔离事件与观测失效优先保留根因通知。"
+          notification_mode: "state_valid_recovery_required"
+      -
+        alert: "DataFluxProjectionBacklog"
+        expr: |-
+          max by(namespace) (
+          (dataflux_observation_events_oldest_pending_age_seconds{namespace="dataflux",job="dataflux-metrics"} > 120)
+          and on(namespace,job,instance)
+          (((dataflux_observation_projection_enabled{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          ((dataflux_observation_projection_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} > 0) and (time() - dataflux_observation_projection_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} >= 0) and (time() - dataflux_observation_projection_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} <= 60)))
+          )
+        for: "2m"
+        labels:
+          severity: "warning"
+          category: "optional_diagnostics"
+        annotations:
+          summary: "生命周期归并积压"
+          description: "最老事件超过2分钟并持续2分钟；仅事件数量>0不告警，正常短积压允许存在。"
+          notification_mode: "state_valid_recovery_required"
+      -
+        alert: "DataFluxCleanupNeverSucceeded"
+        expr: |-
+          max by(namespace) (
+          ((dataflux_observation_cleanup_enabled{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          ((dataflux_observation_projection_enabled{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))) unless on(namespace,job,instance) (dataflux_observation_cleanup_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} > 0)
+          )
+        for: "2h"
+        labels:
+          severity: "warning"
+          category: "optional_diagnostics"
+        annotations:
+          summary: "诊断清理首次长期未成功"
+          description: "首次宽限2小时直接用for表达，避免把旧备用进程启动时间冒充本次成为主节点时间。"
+          notification_mode: "state_valid_recovery_required"
+      -
+        alert: "DataFluxCleanupStopped"
+        expr: |-
+          max by(namespace) (
+          ((dataflux_observation_cleanup_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} > 0) and (time() - dataflux_observation_cleanup_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} > 7200))
+          and on(namespace,job,instance)
+          ((dataflux_observation_cleanup_enabled{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          ((dataflux_observation_projection_enabled{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)))
+          )
+        for: "5m"
+        labels:
+          severity: "warning"
+          category: "optional_diagnostics"
+        annotations:
+          summary: "诊断清理停止"
+          description: "已有成功记录超过2小时未更新；无主时不把停采误作单独清理故障。"
+          notification_mode: "state_valid_recovery_required"
+      -
+        alert: "DataFluxCleanupOverdue"
+        expr: |-
+          max by(namespace) (
+          (dataflux_observation_cleanup_oldest_overdue_seconds{namespace="dataflux",job="dataflux-metrics"} > 86400)
+          and on(namespace,job,instance)
+          (((dataflux_observation_cleanup_enabled{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          ((dataflux_observation_projection_enabled{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)))
+          and on(namespace,job,instance)
+          ((dataflux_observation_cleanup_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} > 0) and (time() - dataflux_observation_cleanup_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} >= 0) and (time() - dataflux_observation_cleanup_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} <= 7200)))
+          )
+        for: "30m"
+        labels:
+          severity: "warning"
+          category: "optional_diagnostics"
+        annotations:
+          summary: "诊断数据清理积压"
+          description: "表示超出7天保留期后又积压1天，不是总记录年龄超过1天。"
+          notification_mode: "state_valid_recovery_required"
+      -
+        alert: "DataFluxWorkerProtocolUnsupported"
+        expr: |-
+          max by(namespace,worker_id,region,worker_url,ip_address) (
+          (dataflux_worker_resource_protocol_supported{namespace="dataflux",job="dataflux-metrics"} == 0)
+          and on(namespace,job,instance,worker_id,region)
+          ((dataflux_worker_connected{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="worker"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)))
+          )
+        for: "10m"
+        labels:
+          severity: "warning"
+          category: "optional_diagnostics"
+        annotations:
+          summary: "在线Worker未协商资源协议"
+          description: "旧Agent兼容性提示；协议预期可用才开启，不以资源域available为前提。"
+          notification_mode: "state_valid_recovery_required"
+      -
+        alert: "DataFluxWorkerResourceDomainUnavailable"
+        expr: |-
+          max by(namespace,worker_id,region,worker_url,ip_address,domain) (
+          (dataflux_worker_resource_domain_state{namespace="dataflux",job="dataflux-metrics",state="unavailable"} == 1)
+          and on(namespace,job,instance,worker_id,region)
+          ((((dataflux_worker_connected{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="worker"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_protocol_supported{namespace="dataflux",job="dataflux-metrics"} == 1))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_sample_state{namespace="dataflux",job="dataflux-metrics",state="fresh"} == 1))
+          )
+        for: "5m"
+        labels:
+          severity: "warning"
+          category: "optional_diagnostics"
+        annotations:
+          summary: "Worker适用资源域不可用"
+          description: "not_applicable不报警；按实际部署能力决定域白名单，避免容器限制长期噪声。"
+          notification_mode: "state_valid_recovery_required"
+      -
+        alert: "DataFluxCancelingBacklogPresent"
+        expr: |-
+          max by(namespace,region,task_type) (
+          ((dataflux_task_canceling_executions{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance)
+          ((((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="business"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          (dataflux_business_observation_valid{namespace="dataflux",job="dataflux-metrics"} == 1))) > 0
+          )
+        for: "10m"
+        labels:
+          severity: "warning"
+          category: "optional_diagnostics"
+        annotations:
+          summary: "持续存在取消／删除收尾积压"
+          description: "该区域和任务类型的取消或删除收尾积压已持续 10 分钟。积压可能由多个任务接续产生。"
+          notification_mode: "state_valid_recovery_required"
+      -
+        alert: "DataFluxMultipleAvailableReplicas"
+        expr: |-
+          max by(namespace) (
+          (kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) and (time() - timestamp(kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) >= 0) and (time() - timestamp(kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) <= 90)
+          ) > 1
+        for: "2m"
+        labels:
+          severity: "warning"
+          category: "optional_diagnostics"
+        annotations:
+          summary: "多个可用副本异常线索"
+          description: "仅在readiness明确单主且无设计变更时启用；不等于权威双主证明，更不能检查metrics Service端点>1。"
+          notification_mode: "state_valid_recovery_required"
+      -
+        alert: "DataFluxDependencyCheckStoppedPostgres"
+        expr: |-
+          max by(namespace) (
+          ((dataflux_observation_projection_enabled{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)) unless on(namespace,job,instance) ((dataflux_dependency_check_last_completed_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",dependency="postgres"} > 0) and (time() - dataflux_dependency_check_last_completed_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",dependency="postgres"} >= 0) and (time() - dataflux_dependency_check_last_completed_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",dependency="postgres"} <= 60))
+          )
+        for: "2m"
+        labels:
+          severity: "warning"
+          category: "optional_diagnostics"
+        annotations:
+          summary: "postgres依赖检查停止／缺失"
+          description: "含缺失、尚未完成及完成时间超过60秒；只匹配当前主节点。Redis规则仅在部署明确配置Redis时启用，启动有2分钟for宽限。"
+          notification_mode: "state_valid_recovery_required"
+      -
+        alert: "DataFluxDependencyCheckStoppedRedis"
+        expr: |-
+          max by(namespace) (
+          ((dataflux_observation_projection_enabled{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)) unless on(namespace,job,instance) ((dataflux_dependency_check_last_completed_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",dependency="redis"} > 0) and (time() - dataflux_dependency_check_last_completed_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",dependency="redis"} >= 0) and (time() - dataflux_dependency_check_last_completed_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",dependency="redis"} <= 60))
+          )
+        for: "2m"
+        labels:
+          severity: "warning"
+          category: "optional_diagnostics"
+        annotations:
+          summary: "redis依赖检查停止／缺失"
+          description: "含缺失、尚未完成及完成时间超过60秒；只匹配当前主节点。Redis规则仅在部署明确配置Redis时启用，启动有2分钟for宽限。"
+          notification_mode: "state_valid_recovery_required"
+      -
+        alert: "DataFluxKSMDeploymentSignalsMissing"
+        expr: |-
+          (label_replace(vector(1), "namespace", "dataflux", "", "") unless on(namespace) max by(namespace) (
+          (kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) and (time() - timestamp(kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) >= 0) and (time() - timestamp(kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) <= 90)
+          )) or (label_replace(vector(1), "namespace", "dataflux", "", "") unless on(namespace) max by(namespace) (
+          (kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) and (time() - timestamp(kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) >= 0) and (time() - timestamp(kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) <= 90)
+          ))
+        for: "5m"
+        labels:
+          severity: "warning"
+          category: "optional_diagnostics"
+        annotations:
+          summary: "Server Deployment观测信号缺失"
+          description: "只对预期存在的Deployment启用；包含KSM断采/标签不匹配/对象删除，不宣称一定是KSM进程故障。平台已有源健康规则时合并处理。"
+          notification_mode: "state_valid_recovery_required"

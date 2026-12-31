@@ -1,0 +1,16 @@
+-- shard lists read one task's shards ordered by id. The (task_id) index still
+-- required sorting every matching row, which spilled tens of GB to temp on
+-- production. A composite (task_id, id) index serves both the lookup and the
+-- order. CONCURRENTLY keeps the migration from blocking shard writes.
+--
+-- Keep exactly one statement in this file: golang-migrate runs the whole body
+-- as one Exec, and PostgreSQL executes multiple statements from one Exec in an
+-- implicit transaction, where CREATE INDEX CONCURRENTLY is rejected. The other
+-- index lives in 000045 for the same reason.
+--
+-- No IF NOT EXISTS on purpose: an interrupted concurrent build leaves an
+-- INVALID index under this name, and IF NOT EXISTS would accept it silently,
+-- mark the migration clean and leave the query unindexed forever. If a failed
+-- build left one behind, run `DROP INDEX IF EXISTS shards_task_id_id_idx;`
+-- before re-running this migration.
+CREATE INDEX CONCURRENTLY shards_task_id_id_idx ON shards (task_id, id);

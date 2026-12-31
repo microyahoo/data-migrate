@@ -1,0 +1,16 @@
+ALTER TABLE diff_manifest_tasks
+    DROP COLUMN IF EXISTS export_attrs,
+    DROP COLUMN IF EXISTS export_hash,
+    DROP COLUMN IF EXISTS attrs_path,
+    DROP COLUMN IF EXISTS attrs_lines,
+    DROP COLUMN IF EXISTS attrs_bytes,
+    DROP COLUMN IF EXISTS hash_bytes,
+    DROP COLUMN IF EXISTS hash_errors,
+    DROP COLUMN IF EXISTS attrs_missing,
+    DROP COLUMN IF EXISTS attrs_skipped,
+    DROP COLUMN IF EXISTS attrs_started_at,
+    DROP COLUMN IF EXISTS attrs_completed_at,
+    DROP COLUMN IF EXISTS attrs_object_key,
+    DROP COLUMN IF EXISTS attrs_download_status,
+    DROP COLUMN IF EXISTS attrs_download_error,
+    DROP COLUMN IF EXISTS attrs_download_updated_at;

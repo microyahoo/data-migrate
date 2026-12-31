@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="flow" x2="0" y2="1">
+      <stop stop-color="#4285ff"/>
+      <stop offset="1" stop-color="#263dc1"/>
+    </linearGradient>
+  </defs>
+  <path fill="#14b8bc" d="M1 4h8l10 12L9 28H1l10-12z"/>
+  <path fill="url(#flow)" d="M12 4h8a3 3 0 0 1 2.3 1.1l8 9.6a2 2 0 0 1 0 2.6l-8 9.6A3 3 0 0 1 20 28h-8l10-12z"/>
+  <path fill="#2035a1" opacity=".55" d="m22 16 8.3 1.3-8 9.6A3 3 0 0 1 20 28h-8z"/>
+</svg>

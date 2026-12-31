@@ -1,0 +1,1 @@
+DROP INDEX CONCURRENTLY tasks_manifest_download_uploading_idx;

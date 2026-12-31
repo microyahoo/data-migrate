@@ -1,0 +1,1433 @@
+syntax = "proto3";
+
+package dataflux.agent.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/microyahoo/dataflux/gen/dataflux/agent/v1;agentv1";
+
+// AgentControlService is always dialed by an Agent. Only the elected Server
+// primary serves this stream; reconnecting to a new primary creates a new
+// stream epoch without changing durable command IDs.
+service AgentControlService {
+  // Read-only preflight for a new bare-metal installation. Does not register a Worker.
+  rpc GetCapabilities(GetCapabilitiesRequest) returns (GetCapabilitiesResponse);
+  rpc Connect(stream ConnectRequest) returns (stream ConnectResponse);
+  // ResultStream carries potentially large paged command results separately
+  // from the control stream so result backpressure cannot delay heartbeats,
+  // command receipts, or terminal task events.
+  rpc ResultStream(stream ResultStreamRequest) returns (stream ResultStreamResponse);
+  // FetchManifest streams the bytes of an uploaded manifest to the Worker that
+  // splits it. Only the primary serves it, and only for an upload registered
+  // for the requesting Worker's task.
+  rpc FetchManifest(FetchManifestRequest) returns (stream FetchManifestResponse);
+}
+
+message GetCapabilitiesRequest {}
+message GetCapabilitiesResponse {
+  repeated string capabilities = 1;
+}
+
+message ConnectRequest {
+  Envelope envelope = 1;
+}
+
+message ConnectResponse {
+  Envelope envelope = 1;
+}
+
+enum DeliveryClass {
+  DELIVERY_CLASS_UNSPECIFIED = 0;
+  DELIVERY_CLASS_DURABLE = 1;
+  DELIVERY_CLASS_BEST_EFFORT = 2;
+}
+
+enum CommandScope {
+  COMMAND_SCOPE_UNSPECIFIED = 0;
+  COMMAND_SCOPE_WORKER = 1;
+  COMMAND_SCOPE_ATTEMPT = 2;
+  COMMAND_SCOPE_CONFIG = 3;
+  COMMAND_SCOPE_RUNTIME = 4;
+}
+
+enum AckKind {
+  ACK_KIND_UNSPECIFIED = 0;
+  ACK_KIND_COMMAND_RECEIVED = 1;
+  ACK_KIND_DURABLE_EVENT_CURSOR = 2;
+  ACK_KIND_RESULT_CURSOR = 3;
+  reserved 4;
+}
+
+enum JobState {
+  JOB_STATE_UNSPECIFIED = 0;
+  JOB_STATE_RECEIVED = 1;
+  JOB_STATE_STARTING = 2;
+  JOB_STATE_RUNNING = 3;
+  JOB_STATE_UNKNOWN = 4;
+  JOB_STATE_STOPPING = 5;
+  JOB_STATE_SUCCEEDED = 6;
+  JOB_STATE_FAILED = 7;
+  JOB_STATE_CANCELED = 8;
+  JOB_STATE_INTERRUPTED = 9;
+}
+
+enum ErrorCode {
+  ERROR_CODE_UNSPECIFIED = 0;
+  ERROR_CODE_COMMAND_DEADLINE_EXCEEDED = 1;
+  ERROR_CODE_COMMAND_PAYLOAD_CONFLICT = 2;
+  ERROR_CODE_STALE_SCHEDULER_EPOCH = 3;
+  ERROR_CODE_STALE_ASSIGNMENT = 4;
+  ERROR_CODE_ATTEMPT_MISMATCH = 5;
+  ERROR_CODE_UNSUPPORTED_CAPABILITY = 6;
+  ERROR_CODE_PROTOCOL_VIOLATION = 7;
+  ERROR_CODE_RCLONE_UNAVAILABLE = 8;
+  ERROR_CODE_RCLONE_JOB_NOT_FOUND = 9;
+  ERROR_CODE_RCLONE_JOB_AMBIGUOUS = 10;
+  ERROR_CODE_REMOTE_CONFIG_INVALID = 11;
+  ERROR_CODE_LOCAL_STATE_UNAVAILABLE = 12;
+  ERROR_CODE_NODE_UID_UNAVAILABLE = 13;
+  ERROR_CODE_RESULT_LOST = 14;
+  ERROR_CODE_RESOURCE_EXHAUSTED = 15;
+  ERROR_CODE_INTERNAL = 16;
+}
+
+message Envelope {
+  string message_id = 1;
+  string command_id = 2;
+  string worker_id = 3;
+  // agent_epoch identifies only the current Agent stream. A durable command
+  // is re-enveloped with the current value every time it is delivered.
+  string agent_epoch = 4;
+  DeliveryClass delivery_class = 5;
+  uint64 sequence = 6;
+  google.protobuf.Timestamp timestamp = 7;
+
+  oneof payload {
+    WorkerHello worker_hello = 10;
+    ServerHello server_hello = 11;
+    Command command = 12;
+    Event event = 13;
+    Ack ack = 14;
+    Snapshot snapshot = 15;
+    ResultChunk result_chunk = 16;
+    ResultAck result_ack = 17;
+    ResultResume result_resume = 18;
+    ResultLost result_lost = 19;
+    // Log queries are transient request/response messages on the active
+    // control stream. They intentionally bypass the durable command/result
+    // protocol: polling a log panel must never grow agent_commands or the
+    // Agent outbox.
+    LogQueryResult log_query_result = 20;
+    // Stat queries are the transient request/response shape for GET /api/fs/stat.
+    // They never create agent_commands rows or Agent outbox entries; only an
+    // Agent that advertises stat_transient is sent one.
+    StatQueryResult stat_query_result = 21;
+  }
+}
+
+message WorkerHello {
+  uint32 protocol_version = 1;
+  uint32 min_compatible_version = 2;
+  string agent_version = 3;
+  string rclone_version = 4;
+  repeated string capabilities = 5;
+  string node_uid = 6;
+  string rclone_instance_id = 7;
+  AgentStateSummary state_summary = 8;
+  string region = 9;
+  string advertised_ip = 10;
+  // Stable for the lifetime of the local command and attempt ledger.
+  string state_store_id = 11;
+  // Daemon generations stopped by a planned rclone upgrade of this installation.
+  repeated string rclone_upgrade_stopped_generations = 12;
+  // Durable outcomes for these attempts will be replayed through Snapshot.
+  repeated string rclone_upgrade_pending_outcome_attempts = 13;
+}
+
+message ServerHello {
+  uint32 protocol_version = 1;
+  uint64 scheduler_epoch = 2;
+  uint64 max_envelope_bytes = 3;
+  uint32 heartbeat_interval_seconds = 4;
+  repeated string enabled_capabilities = 5;
+  string connection_id = 6;
+  // The Server durably closed any remaining assignments for the reported generations.
+  bool rclone_upgrade_recorded = 7;
+}
+
+message AgentStateSummary {
+  uint64 last_durable_sequence = 1;
+  uint64 pending_durable_events = 2;
+  uint64 highest_seen_scheduler_epoch = 3;
+  string effective_config_version = 4;
+  string pending_config_version = 5;
+  string available_agent_version = 6;
+}
+
+message Command {
+  CommandScope scope = 1;
+  google.protobuf.Timestamp deadline = 2;
+  uint64 scheduler_epoch = 3;
+  uint64 assignment_version = 4;
+  string attempt_id = 5;
+  bytes payload_hash = 6;
+  // assignment_scheduler_epoch identifies the primary generation that
+  // created the attempt. Later commands may be issued by a newer primary.
+  uint64 assignment_scheduler_epoch = 7;
+  // Present only for a shard dispatched to an independent rcd.
+  RcloneExecution rclone_execution = 8;
+
+  oneof action {
+    StartCopy start_copy = 10;
+    StartSize start_size = 11;
+    StopJob stop_job = 12;
+    GetJobStatus get_job_status = 13;
+    RequestSnapshot request_snapshot = 14;
+    UpdateRemoteConfig update_remote_config = 15;
+    DrainWorker drain_worker = 16;
+    ResumeWorker resume_worker = 17;
+    RestartRclone restart_rclone = 18;
+    QueryRcloneLogs query_rclone_logs = 19;
+    StartList start_list = 20;
+    StartListTopLevel start_list_top_level = 21;
+    CopyFile copy_file = 22;
+    GetProgress get_progress = 23;
+    Ping ping = 24;
+    SplitManifest split_manifest = 25;
+    QueryLocalMounts query_local_mounts = 26;
+    // Fields 27-31 keep the numbers older agents already know. A prior change
+    // inserted start_move at 27 and shifted these five up by one, so a new
+    // server encoded start_move/diff/manifest commands with field numbers an
+    // older agent decoded as an entirely different action (start_move -> the
+    // old build_diff_inventory=27, etc.). start_move now takes an unused number
+    // so the wire numbering of every other command stays stable across versions.
+    BuildDiffInventory build_diff_inventory = 27;
+    BuildDiffManifest build_diff_manifest = 28;
+    CancelManifestOperation cancel_manifest_operation = 29;
+    BuildListManifest build_list_manifest = 30;
+    StartMove start_move = 32;
+    MeasureSourceSize measure_source_size = 33;
+    // StatPath answers "does this worker-local path exist, and is it a
+    // directory" with a POSIX lstat instead of routing through rclone's
+    // operations/stat, which falls back to enumerating the parent directory
+    // when the target is missing. Only sent to Agents that advertise the
+    // stat_local capability.
+    //
+    // Deprecated for GET /api/fs/stat: current Servers send StatQuery over the
+    // BEST_EFFORT control channel instead. This action remains for rollback
+    // compatibility with pre-stat_query Servers and Agents.
+    StatPath stat_path = 34;
+    // Explicit query commands. Server and Agent must be upgraded together:
+    // there is no marker-based fallback on StartList/StartListTopLevel.
+    Stat stat = 35;
+    ReadFile read_file = 36;
+    UpgradeAgent upgrade_agent = 38;
+    // Manifest directory reconciliation (manifest_dir_gc_v1). The Server pages
+    // through the Agent's manifest root, compares versions with tasks and asks
+    // the Agent to delete unreferenced ones.
+    ScanManifestDirs scan_manifest_dirs = 39;
+    DeleteManifestDir delete_manifest_dir = 40;
+    // Insight artifact reconciliation (insight_dir_gc_v1). Same root, but the
+    // directories are insight-tasks/<job> and the Server decides by the job
+    // record's status and age.
+    ScanInsightTaskDirs scan_insight_task_dirs = 41;
+    DeleteInsightTaskDir delete_insight_task_dir = 42;
+    // StatQuery is only sent with DeliveryClass BEST_EFFORT by a Server that
+    // saw stat_transient in the Agent's capabilities. It covers both the POSIX
+    // lstat route and one rclone operations/stat call. The Server keeps the
+    // rclone two-phase directory policy and issues a second query when needed.
+    // The durable Stat action above remains for scan-time single-file
+    // confirmation and rollback compatibility; StatPath is also retained only
+    // for rollback compatibility with Servers that predate this query. Neither
+    // is used by GET /api/fs/stat anymore.
+    StatQuery stat_query = 43;
+  }
+  reserved 37;
+  reserved 31; // Previously build_list_manifest during the 27-shift; never ship again.
+}
+
+message StartCopy {
+  string source_fs = 1;
+  string destination_fs = 2;
+  repeated string paths = 3;
+  repeated string directories = 4;
+  string bandwidth_limit = 5;
+  uint32 transfers = 6;
+  uint32 checkers = 7;
+  string remote_config_version = 8;
+  string min_age = 9;
+  bool update = 10;
+  bool ignore_existing = 11;
+  bool checksum = 12;
+  bool ignore_times = 13;
+  string multi_thread_cutoff = 14;
+  uint32 multi_thread_streams = 15;
+  optional bool no_update_modtime = 16;
+  bool metadata = 17;
+  bool links = 18;
+  // manifest_path is a complete path to an Agent-generated shard file. The
+  // transfer Agent stages it locally before invoking rclone FilesFromRaw.
+  string manifest_path = 19;
+  // manifest_type indicates whether the manifest contains file paths or
+  // directory paths. Valid values: "file_list", "dir_list". Only meaningful
+  // when manifest_path is set.
+  string manifest_type = 20;
+  // manifest_staging_path is a network-accessible representation of
+  // manifest_path. Cross-region consumers must use this network source;
+  // same-region consumers may try local access first if local_allowed is set.
+  string manifest_staging_path = 21;
+  // task_id groups staged manifest shards below the transfer Agent's
+  // worker_dir so operators can locate all artifacts for one sync task.
+  string task_id = 22;
+  // Only a producer in the same region may share the local path namespace.
+  // staging_path remains available as a fallback when that mount is absent.
+  bool manifest_local_allowed = 23;
+  // dry_run maps to rclone --dry-run: the copy is simulated (planning,
+  // filtering, logging) but no data is written to the destination.
+  bool dry_run = 24;
+  // known_files, when true, tells the agent that every entry in paths is a
+  // regular file (not a directory). The agent omits the redundant "/**" glob
+  // from IncludeRule so rclone does not scan the tree for a non-existent dir.
+  bool known_files = 25;
+}
+
+message StartMove {
+  string source_fs = 1;
+  string destination_fs = 2;
+  repeated string paths = 3;
+  repeated string directories = 4;
+  string bandwidth_limit = 5;
+  uint32 transfers = 6;
+  uint32 checkers = 7;
+  string remote_config_version = 8;
+  string min_age = 9;
+  string multi_thread_cutoff = 10;
+  uint32 multi_thread_streams = 11;
+  optional bool no_update_modtime = 12;
+  bool metadata = 13;
+  bool links = 14;
+  // manifest_path is a complete path to an Agent-generated shard file. The
+  // transfer Agent stages it locally before invoking rclone FilesFromRaw.
+  string manifest_path = 15;
+  // manifest_type indicates whether the manifest contains file paths or
+  // directory paths. Valid values: "file_list", "dir_list". Only meaningful
+  // when manifest_path is set.
+  string manifest_type = 16;
+  // dry_run maps to rclone --dry-run: the move is simulated (planning,
+  // filtering, logging) but no data is written and nothing is deleted.
+  bool dry_run = 17;
+  // known_files means every entry in paths is a confirmed regular file, so the
+  // Agent may spill a large list to --files-from-raw instead of emitting one
+  // IncludeRule per path. Same contract as StartCopy.known_files.
+  bool known_files = 18;
+}
+
+message StartSize {
+  string fs = 1;
+  repeated string paths = 2;
+  repeated string directories = 3;
+  string remote_config_version = 4;
+}
+
+message StopJob {
+  string reason = 1;
+  reserved 2;
+  reserved "settled_assignment";
+}
+
+message GetJobStatus {}
+
+message StartList {
+  string fs = 1;
+  string remote = 2;
+  string remote_config_version = 3;
+}
+
+message StartListTopLevel {
+  string fs = 1;
+  string remote = 2;
+  string remote_config_version = 3;
+  // first_entry_timeout_ms is set only by a scan. rclone lists one directory
+  // with a single backend call and prints nothing until that call returns, so
+  // a root that has not produced its first line within this bound is too large
+  // to shard by top-level entries. The Agent then stops the listing and
+  // reports it truncated, and the scan builds a recursive manifest instead of
+  // reading the same root twice. Zero (browse endpoints) means no bound.
+  uint32 first_entry_timeout_ms = 4;
+}
+
+message Stat {
+  string fs = 1;
+  string remote = 2;
+  string remote_config_version = 3;
+}
+
+message ReadFile {
+  string fs = 1;
+  string path = 2;
+  int64 offset = 3;
+  string remote_config_version = 4;
+}
+
+message CopyFile {
+  string source_fs = 1;
+  string source_remote = 2;
+  string destination_fs = 3;
+  string destination_remote = 4;
+  string remote_config_version = 5;
+  // job_id 把这次拷贝登记进 Agent 的 manifest 操作表，使
+  // CancelManifestOperation 能打断它。空串保持旧行为（不可取消）。
+  string job_id = 6;
+}
+
+message GetProgress {}
+
+message Ping {}
+
+// QueryLocalMounts asks an Agent to inspect the local mount namespace of its
+// own process. It returns the mount points visible to the Agent plus the
+// Server-provided candidate paths that are accessible even when they are not
+// literal mount points (for example directories under a shared root).
+message QueryLocalMounts {
+  repeated string candidate_paths = 1;
+}
+
+message LocalMountsResult {
+  repeated string mount_points = 1;
+  repeated string accessible_paths = 2;
+}
+
+// StatPath asks the Agent to answer existence with a POSIX stat on its own
+// filesystem namespace. The Server resolves the remote, applies path aliases and
+// enforces mount-point rules before sending, so the Agent only ever sees an
+// absolute path it can stat directly.
+//
+// Deprecated: GET /api/fs/stat uses StatQuery.local_path on the transient
+// control channel. Keep this message for wire compatibility with pre-stat_query
+// Servers during the rollback window.
+message StatPath {
+  // Absolute path on the Agent host. Relative paths are rejected rather than
+  // resolved against the Agent's working directory.
+  //
+  // There is deliberately no remote_config_version: a POSIX stat never touches
+  // rclone's remote configuration, so requiring one would let an unrelated
+  // config push fail an otherwise valid probe.
+  string path = 1;
+}
+
+// StatPathState is the three-valued answer of a probe. ABSENT and UNKNOWN are
+// distinct on purpose: a permission error must never be reported as "the path
+// does not exist", because the caller renders ABSENT as a definitive answer.
+enum StatPathState {
+  STAT_PATH_STATE_UNSPECIFIED = 0;
+  STAT_PATH_STATE_PRESENT = 1;
+  STAT_PATH_STATE_ABSENT = 2;
+  STAT_PATH_STATE_UNKNOWN = 3;
+}
+
+message StatPathResult {
+  StatPathState state = 1;
+  // is_dir is meaningful only when state is PRESENT. A symlink is reported by
+  // what it points at, so a link to a directory is a directory.
+  bool is_dir = 2;
+  // error carries a short reason when state is UNKNOWN, for logs and the 502
+  // message. It is never the sole carrier of existence.
+  string error = 3;
+}
+
+// StatQuery asks a connected Agent for one /api/fs/stat answer on the transient
+// control channel. It is sent only to a live session that advertised
+// stat_transient. Local paths use the POSIX lstat route; everything else uses
+// one rclone operations/stat call.
+message StatQuery {
+  string query_id = 1;
+  // local_path is set only for a POSIX lstat. It is absolute and already
+  // accepted by the Server's mount and region checks.
+  string local_path = 2;
+  // rclone fields are used when local_path is empty. fs and remote are the
+  // same split as the durable Stat command.
+  string fs = 3;
+  string remote = 4;
+  string remote_config_version = 5;
+}
+
+// StatQueryResult answers a transient StatQuery. A missing query_id never
+// matches a waiter, so an old or confused response cannot resolve another
+// request.
+message StatQueryResult {
+  string query_id = 1;
+  StatPathState state = 2;
+  bool is_dir = 3;
+  string error = 4;
+  // http_status preserves an rclone RC HTTPError status when the Agent turns
+  // a failed stat query into an error result. The Server uses it to tell a
+  // missing directory (404) apart from other failures without parsing text.
+  int32 http_status = 5;
+}
+
+// SplitManifest materializes one input file in worker_dir, then splits locally.
+// Only shard metadata is returned to the Server; consumers stage missing
+// shard files through their local asynchronous RC client.
+message SplitManifest {
+  string fs = 1;
+  string manifest_path = 2;
+  string manifest_dir = 3;
+  string task_id = 4;
+  string manifest_version = 5;
+  string list_type = 6;
+  uint32 entries_per_shard = 7;
+  string remote_config_version = 8;
+  // Optional same-region path. fs/manifest_path retain the transport source.
+  string local_manifest_path = 9;
+  string source_root = 10;
+
+  // Capacity-aware planning. These are only sent to Workers that advertise
+  // split_manifest_plan. The Agent samples the materialized list, computes the
+  // planned entries_per_shard, and still uses entries_per_shard as the fallback
+  // when sampling fails or times out.
+  //
+  // source_fs is the source data root this Worker sees; source_root above is
+  // the filter relativization root and is unrelated.
+  string source_fs = 11;
+  uint64 target_bytes_per_shard = 12;
+  uint32 max_shards = 13;
+  uint32 sample_size = 14;
+  int64 sample_seed = 15;
+  // measure_timeout_ms bounds the sampling pass only, not the whole split.
+  uint32 measure_timeout_ms = 16;
+  // min_files mirrors scheduler.smart_shard_min_files; below it the Agent
+  // keeps the requested split without reporting a plan.
+  uint32 min_files = 17;
+
+  // Uploaded manifest input. When upload_id is set the Agent fetches the
+  // manifest bytes from the Server's FetchManifest RPC, writes them below its
+  // own manifest root and splits that file; fs/manifest_path stay empty.
+  string upload_id = 18;
+  uint64 upload_size = 19;
+}
+
+message ManifestSplitResult {
+  string manifest_version = 1;
+  string manifest_checksum = 2;
+  uint64 total_lines = 3;
+  uint64 total_bytes = 4;
+  repeated ManifestShard shards = 5;
+  string commit_marker = 6;
+  string skipped_paths_file = 7;
+
+  // Capacity plan reported by split_manifest_plan Workers. planned=false means
+  // the Agent kept the requested entries_per_shard. The sample stats are for
+  // the conclusion log; they do not affect shard contents.
+  bool planned = 8;
+  uint32 entries_per_shard = 9;
+  uint64 sampled_entries = 10;
+  uint64 readable_entries = 11;
+  uint64 sampled_bytes = 12;
+  double cv = 13;
+  uint64 total_entries = 14;
+  uint64 dirs = 15;
+  bool dirs_known = 16;
+  // plan_skip_reason lets the Server log the precise outcome when planned is
+  // false (skipped_empty, skipped_below_files, skipped_single_shard,
+  // failed_measure). Empty means the plan was not requested at all.
+  string plan_skip_reason = 17;
+  // plan_skip_error carries the underlying error for failed_measure, so the
+  // Server log does not lose the actual scanner/stat failure.
+  string plan_skip_error = 18;
+}
+
+// MeasureSourceSize has two modes, gated by the measure_source_size_v2
+// capability so a v1 Agent never receives the new semantics:
+//
+//	default: stat the listed paths and return their size totals.
+//	sample_only: read the manifest, materialize it once, and return N plus a
+//	bounded sample and the local path SplitManifest can reuse.
+message MeasureSourceSize {
+  // fs is the source root the listed paths are relative to.
+  string fs = 1;
+  // manifest_path names a list the Worker can read or fetch. Empty means the
+  // paths come inline in selection_paths.
+  string manifest_path = 2;
+  // local_manifest_path is a known local copy, so a same-region manifest skips
+  // the fetch.
+  string local_manifest_path = 3;
+  // selection_paths carries an inline list or a sample from the split Worker.
+  repeated string selection_paths = 4;
+  // list_type must be "file_list": only a file list has a per-file size.
+  string list_type = 5;
+  string remote_config_version = 6;
+  string task_id = 7;
+
+  // manifest_fs is where manifest_path lives; it may differ from fs. Required
+  // in sample_only mode.
+  string manifest_fs = 8;
+  // source_root relativizes manifest lines exactly as the split does.
+  string source_root = 9;
+  // manifest_version fixes the materialized path so a later SplitManifest can
+  // reuse the same download.
+  string manifest_version = 10;
+  // sample_size is the reservoir size; 0 uses the server default.
+  uint32 sample_size = 11;
+  // sample_only reads the manifest and returns N, a bounded sample and the
+  // materialized path without statting anything.
+  bool sample_only = 12;
+  // sample_seed makes the reservoir sample reproducible; the server derives it
+  // from the task and the current run/version.
+  int64 sample_seed = 13;
+}
+
+message MeasureSourceSizeResult {
+  // source_file_count is how many listed files were measured (stat mode), or
+  // the total number of manifest entries (sample_only).
+  uint64 source_file_count = 1;
+  // source_total_bytes is their summed logical size.
+  uint64 source_total_bytes = 2;
+  // listing_ms is the part that touched the backend; total_ms includes staging.
+  uint64 listing_ms = 3;
+  uint64 total_ms = 4;
+  // used_local_manifest is true when entries were measured with os.Lstat.
+  bool used_local_manifest = 5;
+
+  // total_entries is N, including unreadable entries.
+  uint64 total_entries = 6;
+  uint64 sampled_entries = 7;
+  // sampled_paths travels back to the server only in sample_only mode and is
+  // capped by the caller's command budget.
+  repeated string sampled_paths = 8;
+  // materialized_path is the local list file sample_only wrote, so
+  // SplitManifest.local_manifest_path can reuse it.
+  string materialized_path = 9;
+  uint64 sampled_bytes = 10;
+  uint64 readable_entries = 11;
+  double cv = 12;
+  // dirs counts directory entries in the sample. dirs_known is false for
+  // remote sources, where lsf --files-only cannot tell a directory from a
+  // missing entry.
+  uint64 dirs = 13;
+  bool dirs_known = 14;
+}
+
+// BuildListManifest lists a source path and writes directly usable file-list
+// shards. It is intentionally a separate command from SplitManifest: there is
+// no complete input TXT to download or hold locally.
+message BuildListManifest {
+  string fs = 1;
+  string artifact_fs = 2;
+  string artifact_dir = 3;
+  string task_id = 4;
+  string manifest_version = 5;
+  string list_type = 6;
+  string selection_fs = 7;
+  string selection_path = 8;
+  uint32 entries_per_shard = 9;
+  uint32 list_concurrency = 10;
+  string list_mode = 11;
+  string remote_config_version = 12;
+  // Small inline selections are carried with the task command. Large
+  // selections use selection_fs/selection_path so the Agent reads them in its
+  // own region.
+  repeated string selection_paths = 13;
+  string local_selection_path = 14;
+  // Absolute manifest root configured for the Worker's region; empty keeps the
+  // artifacts below worker_dir.
+  string manifest_dir = 15;
+}
+
+// ListManifestResult contains no file entries. The O(shard-count) metadata is
+// also returned durably to reconcile missing best-effort shard events.
+message ListManifestResult {
+  string manifest_version = 1;
+  string manifest_checksum = 2;
+  uint64 total_lines = 3;
+  uint64 total_bytes = 4;
+  uint32 shard_count = 5;
+  string commit_marker = 6;
+  // Reconcile shard events lost during a control-stream disconnect.
+  repeated ManifestShard shards = 7;
+}
+
+message ManifestShard {
+  string path = 1;
+  uint64 lines = 2;
+  uint64 bytes = 3;
+}
+
+message ScanManifestDirs {
+  // Absolute manifest root configured for the Worker's region.
+  string root = 1;
+  // Continue after this task ID (lexicographic). Empty starts from the first.
+  string after = 2;
+  uint32 limit = 3;
+}
+
+message ManifestDirEntry {
+  string task_id = 1;
+  string version = 2;
+  string path = 3;
+}
+
+message ScanManifestDirsResult {
+  repeated ManifestDirEntry entries = 1;
+  string next_after = 2;
+}
+
+message DeleteManifestDir {
+  // Absolute manifest root configured for the Worker's region.
+  string root = 1;
+  string task_id = 2;
+  string version = 3;
+}
+
+message DeleteManifestDirResult {
+  bool deleted = 1;
+}
+
+message ScanInsightTaskDirs {
+  // Absolute manifest root configured for the Worker's region.
+  string root = 1;
+  // Continue after this job ID (lexicographic). Empty starts from the first.
+  string after = 2;
+  uint32 limit = 3;
+}
+
+message InsightTaskDirEntry {
+  string job_id = 1;
+  string path = 2;
+}
+
+message ScanInsightTaskDirsResult {
+  repeated InsightTaskDirEntry entries = 1;
+  string next_after = 2;
+}
+
+message DeleteInsightTaskDir {
+  // Absolute manifest root configured for the Worker's region.
+  string root = 1;
+  string job_id = 2;
+}
+
+message DeleteInsightTaskDirResult {
+  bool deleted = 1;
+}
+
+message FetchManifestRequest {
+  string worker_id = 1;
+  string agent_epoch = 2;
+  string task_id = 3;
+  string upload_id = 4;
+}
+
+message FetchManifestResponse {
+  bytes data = 1;
+}
+
+message ManifestShardWritten {
+  string task_id = 1;
+  ManifestShard shard = 2;
+  uint64 total_lines_processed = 3;
+  uint64 total_bytes_processed = 4;
+  uint32 shard_index = 5;
+  string manifest_version = 6;
+  string shard_sha256 = 7;
+}
+
+// ManifestShardsWritten batches the best-effort per-shard progress events a
+// manifest split emits. A large split can produce thousands of shards; one
+// event per shard competes with heartbeats on the control stream. The final
+// split result remains authoritative and reconciliation fills any shard the
+// server did not see.
+message ManifestShardsWritten {
+  repeated ManifestShardWritten shards = 1;
+}
+
+message ManifestSplitComplete {
+  string manifest_version = 1;
+  string manifest_checksum = 2;
+  uint64 total_lines = 3;
+  uint64 total_bytes = 4;
+  uint32 total_shards = 5;
+  string commit_marker = 6;
+}
+
+message ManifestSplitError {
+  string error_message = 1;
+  ErrorCode error_code = 2;
+}
+
+message RequestSnapshot {}
+
+message UpdateRemoteConfig {
+  string remote_config_version = 1;
+  bytes config_hash = 2;
+  repeated RemoteConfig remotes = 3;
+}
+
+message RemoteConfig {
+  string name = 1;
+  string type = 2;
+  map<string, string> parameters = 3;
+}
+
+message DrainWorker {
+  string reason = 1;
+}
+
+message ResumeWorker {}
+
+message RestartRclone {
+  string reason = 1;
+  bool interrupt_active_attempts = 2;
+}
+
+message QueryRcloneLogs {
+  string query_id = 1;
+  string rclone_instance_id = 2;
+  string attempt_id = 3;
+  google.protobuf.Timestamp start_time = 4;
+  google.protobuf.Timestamp end_time = 5;
+  repeated string levels = 6;
+  string keyword = 7;
+  uint32 page_lines = 8;
+  uint32 page_bytes = 9;
+  string cursor = 10;
+}
+
+message AttemptLogItem {
+  google.protobuf.Timestamp occurred_at = 1;
+  string level = 2;
+  string stage = 3;
+  string message = 4;
+}
+
+message LogQueryResult {
+  string query_id = 1;
+  string attempt_id = 2;
+  repeated AttemptLogItem items = 3;
+  string next_cursor = 4;
+  bool has_more = 5;
+  bool truncated = 6;
+  bool expired = 7;
+  string error = 8;
+}
+
+message Event {
+  string event_id = 1;
+  string attempt_id = 2;
+  uint64 assignment_version = 3;
+  uint64 scheduler_epoch = 4;
+  string rclone_instance_id = 5;
+  string event_type = 6;
+
+  oneof body {
+    JobEvent job_event = 10;
+    CommandResult command_result = 11;
+    ConfigApplyResult config_apply_result = 12;
+    HealthEvent health_event = 13;
+    ResourceMetrics resource_metrics = 14;
+    ManifestShardWritten manifest_shard_written = 15;
+    ManifestShardsWritten manifest_shards_written = 16;
+    AttrsProgress attrs_progress = 18;
+  }
+
+  reserved 17;
+}
+
+// AttrsProgress reports how far an export attribute pass has got.
+//
+// BEST EFFORT, and that is what makes it safe to roll out: it travels on the
+// transient channel, whose handler has no "unknown body" rejection -- an older
+// Server simply ignores it and carries on with the heartbeat. No Server-first
+// upgrade is required, unlike a durable event (eventPayload() errors on an
+// unknown body).
+//
+// Counters are ABSOLUTE, never deltas. A dropped or reordered sample then costs
+// at most the freshness of the display, never correctness: the next sample states
+// the whole truth again. That matters because the channel drops silently when the
+// control session is saturated.
+message AttrsProgress {
+  string job_id = 1;
+  // out_prefix identifies which side of a diff manifest this sample belongs to.
+  // Empty is the single-sided export. Without it a Server could apply the source
+  // side's counters to the destination side's task.
+  string out_prefix = 2;
+  // rows_done counts emitted attribute rows (files that exist and were written).
+  uint64 rows_done = 3;
+  // paths_rows is the row count of the produced path list: the first stream
+  // produces it, the second turns it into attribute rows. Both counters are
+  // absolute, so a dropped sample costs freshness and never accuracy.
+  uint64 paths_rows = 4;
+  // total_rows is the denominator the Agent believes in, or 0 when it does not
+  // know it. The Server keeps its own value and does not trust this, but echoing
+  // it makes a progress report self-describing in logs.
+  uint64 total_rows = 5;
+  // hash_bytes counts file bytes read for checksums so far. The row counters stop
+  // moving while a large file is being digested; this one does not, which is what
+  // lets the page distinguish "hashing a big file" from "stuck".
+  uint64 hash_bytes = 6;
+}
+
+// The group is owned by one attempt. A numeric job ID is scoped to execute_id.
+message RcloneExecution {
+  string node_uid = 1;
+  string execute_id = 2;
+  string group = 3;
+  int64 job_id = 4;
+  string state_store_id = 5;
+  // On an observation, the original assignment generation if the RC start crossed a restart.
+  string assigned_execute_id = 6;
+}
+
+message JobEvent {
+  JobState state = 1;
+  string stage = 2;
+  Progress progress = 3;
+  ErrorDetail error = 4;
+  // rclone_job_id is diagnostic only. Server state transitions must ignore it.
+  int64 rclone_job_id = 5;
+  RcloneExecution rclone_execution = 6;
+  // Connection on which this live observation was made.
+  string connection_id = 7;
+}
+
+message CommandResult {
+  string command_id = 1;
+  bool success = 2;
+  ErrorDetail error = 3;
+  string result_id = 4;
+  string result_type = 5;
+}
+
+message ConfigApplyResult {
+  string desired_version = 1;
+  string effective_version = 2;
+  bool applied = 3;
+  ErrorDetail error = 4;
+}
+
+message HealthEvent {
+  string health_state = 1;
+  string scheduling_state = 2;
+  string health_reason = 3;
+  string scheduling_reason = 4;
+  AgentStateSummary state_summary = 5;
+  uint64 best_effort_events_sent = 6;
+}
+
+enum ResourceEnvironment {
+  RESOURCE_ENVIRONMENT_UNSPECIFIED = 0;
+  RESOURCE_ENVIRONMENT_CONTAINER = 1;
+  RESOURCE_ENVIRONMENT_BARE_METAL = 2;
+  RESOURCE_ENVIRONMENT_UNKNOWN = 3;
+}
+
+enum CgroupMode {
+  CGROUP_MODE_UNSPECIFIED = 0;
+  CGROUP_MODE_NONE = 1;
+  CGROUP_MODE_V1 = 2;
+  CGROUP_MODE_V2 = 3;
+  CGROUP_MODE_HYBRID = 4;
+  CGROUP_MODE_UNKNOWN = 5;
+}
+
+enum LimitKind {
+  LIMIT_KIND_UNSPECIFIED = 0;
+  LIMIT_KIND_FINITE = 1;
+  LIMIT_KIND_UNLIMITED = 2;
+}
+
+enum ResourceDomain {
+  RESOURCE_DOMAIN_UNSPECIFIED = 0;
+  RESOURCE_DOMAIN_CPU = 1;
+  RESOURCE_DOMAIN_MEMORY = 2;
+  RESOURCE_DOMAIN_PROCESS = 3;
+  RESOURCE_DOMAIN_FILESYSTEM = 4;
+  RESOURCE_DOMAIN_BLOCK_DEVICE = 5;
+  RESOURCE_DOMAIN_NETWORK = 6;
+  RESOURCE_DOMAIN_RCLONE = 7;
+}
+
+enum CollectionState {
+  COLLECTION_STATE_UNSPECIFIED = 0;
+  COLLECTION_STATE_AVAILABLE = 1;
+  COLLECTION_STATE_UNAVAILABLE = 2;
+  COLLECTION_STATE_NOT_APPLICABLE = 3;
+}
+
+enum CollectionErrorCode {
+  COLLECTION_ERROR_CODE_UNSPECIFIED = 0;
+  COLLECTION_ERROR_CODE_PERMISSION_DENIED = 1;
+  COLLECTION_ERROR_CODE_NOT_SUPPORTED = 2;
+  COLLECTION_ERROR_CODE_NOT_FOUND = 3;
+  COLLECTION_ERROR_CODE_PARSE_ERROR = 4;
+  COLLECTION_ERROR_CODE_TOPOLOGY_CHANGED = 5;
+  COLLECTION_ERROR_CODE_TRANSIENT_IO = 6;
+  COLLECTION_ERROR_CODE_TRUNCATED = 7;
+  COLLECTION_ERROR_CODE_UNKNOWN = 8;
+}
+
+message ResourceMetrics {
+  double cpu_cores = 1 [deprecated = true];
+  uint64 memory_bytes = 2 [deprecated = true];
+  uint64 memory_limit_bytes = 3 [deprecated = true];
+  uint64 disk_read_bytes = 4 [deprecated = true];
+  uint64 disk_write_bytes = 5 [deprecated = true];
+  uint64 network_receive_bytes = 6 [deprecated = true];
+  uint64 network_transmit_bytes = 7 [deprecated = true];
+  google.protobuf.Timestamp sampled_at = 8;
+  reserved 9 to 19;
+
+  uint32 schema_version = 20; // 0 = legacy v1, 2 = v2
+  ResourceEnvironment environment = 21;
+  CgroupMode cgroup_mode = 22;
+  string topology_generation = 23;
+  reserved 24;
+
+  ResourceScopeMetrics host = 25;
+  ResourceScopeMetrics service_cgroup = 26;
+  ResourceScopeMetrics rclone_process = 27;
+  repeated FilesystemMetrics filesystems = 28;
+  repeated BlockDeviceMetrics block_devices = 29;
+  repeated NetworkInterfaceMetrics network_interfaces = 30;
+  repeated CollectionError collection_errors = 31;
+  bool truncated = 32;
+  uint32 configured_sample_interval_milliseconds = 33;
+  uint64 resource_sequence = 34;
+  HostLoadMetrics host_load = 35;
+  RcloneInfoMetrics rclone_info = 36;
+}
+
+message CollectionStatus {
+  CollectionState state = 1;
+  google.protobuf.Timestamp sampled_at = 2;
+  CollectionErrorCode error_code = 3;
+  string error_message = 4;
+}
+
+message ResourceScopeMetrics {
+  string scope_id = 1;
+  CollectionStatus cpu_status = 2;
+  CpuMetrics cpu = 3;
+  CollectionStatus memory_status = 4;
+  MemoryMetrics memory = 5;
+  CollectionStatus process_status = 6;
+  ProcessMetrics process = 7;
+}
+
+message CpuMetrics {
+  optional uint64 usage_nanoseconds_total = 1;
+  optional double capacity_cores = 2;
+  LimitKind quota_kind = 3;
+  optional double quota_cores = 4;
+  optional uint64 periods_total = 5;
+  optional uint64 throttled_periods_total = 6;
+  optional uint64 throttled_nanoseconds_total = 7;
+  PressureMetrics pressure = 8;
+}
+
+message MemoryMetrics {
+  optional uint64 current_bytes = 1;
+  optional uint64 working_set_bytes = 2;
+  optional uint64 cache_bytes = 3;
+  LimitKind limit_kind = 4;
+  optional uint64 limit_bytes = 5;
+  optional uint64 available_bytes = 6;
+  optional uint64 total_bytes = 7;
+  optional uint64 oom_total = 8;
+  PressureMetrics pressure = 9;
+}
+
+message BlockDeviceMetrics {
+  CollectionStatus status = 1;
+  string device_id = 2;
+  optional uint64 read_bytes_total = 3;
+  optional uint64 write_bytes_total = 4;
+  optional uint64 read_ops_total = 5;
+  optional uint64 write_ops_total = 6;
+  optional uint64 io_time_milliseconds_total = 7;
+}
+
+message NetworkInterfaceMetrics {
+  CollectionStatus status = 1;
+  string interface_id = 2;
+  optional uint64 receive_bytes_total = 3;
+  optional uint64 transmit_bytes_total = 4;
+  optional uint64 receive_packets_total = 5;
+  optional uint64 transmit_packets_total = 6;
+  optional uint64 receive_errors_total = 7;
+  optional uint64 transmit_errors_total = 8;
+  optional uint64 receive_drops_total = 9;
+  optional uint64 transmit_drops_total = 10;
+  optional uint64 link_speed_bits_per_second = 11;
+}
+
+message FilesystemMetrics {
+  CollectionStatus status = 1;
+  string filesystem_id = 2;
+  string role = 3;
+  string path = 4;
+  optional uint64 total_bytes = 5;
+  optional uint64 available_bytes = 6;
+  bool read_only = 7;
+  string filesystem_type = 8;
+  optional uint64 inodes_total = 9;
+  optional uint64 inodes_available = 10;
+  string mount_source = 11;
+  string mount_options = 12;
+  string mount_point = 13;
+}
+
+message PressureMetrics {
+  optional double some_avg10 = 1;
+  optional double full_avg10 = 2;
+  optional uint64 some_stall_microseconds_total = 3;
+  optional uint64 full_stall_microseconds_total = 4;
+}
+
+message HostLoadMetrics {
+  CollectionStatus status = 1;
+  optional double load1 = 2;
+  optional double load5 = 3;
+  optional double load15 = 4;
+}
+
+// RcloneInfoMetrics reports rclone deployment configuration plus live
+// business statistics from the rclone RC API (core/stats global aggregation).
+// Static fields come from Agent configuration; dynamic fields are best-effort
+// and omitted when the RC API is unreachable.
+message RcloneInfoMetrics {
+  // Static deployment configuration.
+  string rc_address = 1;
+  string config_file = 2;
+  string log_file = 3;
+  string log_level = 4;
+  string binary = 5;
+  bool supervise = 6;
+  // Live business statistics (best effort).
+  optional double transfer_speed_bytes_per_second = 7;
+  optional uint64 bytes_transferred_total = 8;
+  optional int32 transfers_completed_total = 9;
+  optional int32 transfers_pending = 10;
+  optional int32 transfers_in_progress = 11;
+  optional int32 retry_errors = 12;
+  string last_error = 13;
+}
+
+message ProcessMetrics {
+  optional uint32 pid = 1;
+  optional uint64 cpu_usage_nanoseconds_total = 2;
+  optional uint64 resident_memory_bytes = 3;
+  optional uint64 read_bytes_total = 4;
+  optional uint64 write_bytes_total = 5;
+  optional uint32 threads = 6;
+}
+
+message CollectionError {
+  ResourceDomain domain = 1;
+  CollectionErrorCode code = 2;
+  string message = 3;
+  string scope_id = 4;
+}
+
+message Progress {
+  uint64 completed_bytes = 1;
+  uint64 total_bytes = 2;
+  uint64 completed_files = 3;
+  uint64 total_files = 4;
+  double bytes_per_second = 5;
+  optional double live_bytes_per_second = 6;
+  google.protobuf.Timestamp sampled_at = 7;
+  string sample_id = 8;
+  optional uint64 completed_checks = 9;
+  string observation_phase = 10;
+}
+
+message ErrorDetail {
+  ErrorCode code = 1;
+  string category = 2;
+  string stage = 3;
+  string user_message = 4;
+  string technical_message = 5;
+  bool retryable = 6;
+  map<string, string> metadata = 7;
+}
+
+message Ack {
+  AckKind kind = 1;
+  string command_id = 2;
+  string event_agent_epoch = 3;
+  uint64 last_contiguous_sequence = 4;
+  string persisted_command_state = 5;
+  JobState persisted_attempt_state = 6;
+  bool duplicate = 7;
+  repeated string confirmed_attempt_results = 8;
+  reserved 9;
+}
+
+message Snapshot {
+  bool outcomes_only = 5;
+  string rclone_instance_id = 1;
+  repeated AttemptSnapshot attempts = 2;
+  string effective_config_version = 3;
+  string pending_config_version = 4;
+}
+
+message AttemptSnapshot {
+  RcloneExecution rclone_execution = 7;
+  // A durable, immutable observation. Replayed until the Server confirms its ID.
+  string outcome_id = 8;
+  bytes size_output = 9;
+  string result_id = 10;
+  bool not_submitted = 11;
+  string attempt_id = 1;
+  uint64 assignment_version = 2;
+  uint64 scheduler_epoch = 3;
+  JobState state = 4;
+  Progress progress = 5;
+  ErrorDetail last_error = 6;
+}
+
+message ResultChunk {
+  string result_id = 1;
+  uint64 chunk_index = 2;
+  bytes data = 3;
+  bytes checksum = 4;
+  bool end_of_file = 5;
+  uint64 total_chunks = 6;
+  uint64 total_bytes = 7;
+  string result_type = 8;
+  string content_type = 9;
+}
+
+message ResultAck {
+  string result_id = 1;
+  uint64 last_contiguous_chunk = 2;
+}
+
+message ResultResume {
+  string result_id = 1;
+  uint64 last_contiguous_chunk = 2;
+}
+
+message ResultLost {
+  string result_id = 1;
+  ErrorDetail error = 2;
+}
+
+message ResultStreamRequest {
+  Envelope envelope = 1;
+}
+
+message ResultStreamResponse {
+  Envelope envelope = 1;
+}
+
+// BuildDiffInventory lists one side and publishes only its raw inventory.
+// Sorting and comparison run later on a separately selected processor Worker.
+message BuildDiffInventory {
+  string fs = 1;
+  string manifest_fs = 2;
+  string manifest_path = 3;
+  string list_type = 4;
+  string staging_fs = 5;
+  string staging_path = 6;
+  string job_id = 7;
+  string remote_config_version = 8;
+  string list_mode = 9;
+  uint32 list_concurrency = 10;
+  // "list" creates only the local raw inventory. "upload" copies the local
+  // raw inventory to staging_fs/path through an internal rclone sync/copy job.
+  string phase = 11;
+  string local_path = 12;
+  // Inline selections avoid routing a small user selection through the Server.
+  // Larger selections continue to use manifest_fs/manifest_path.
+  repeated string selection_paths = 13;
+  // Source file-list inventory writes entries absent from the source here for
+  // diagnostics. Target-side absences are valid differences and are omitted.
+  string missing_staging_path = 14;
+  // sort_parallel / sort_memory 只在 phase="materialize" 时有意义：
+  // 去重用的外部 sort 必须显式传 --parallel / -S，否则 30M 行按 GNU 默认跑。
+  // 这两个是「排序旋钮」，与 selection_paths 等「传输字段」性质不同。
+  uint32 sort_parallel = 16;
+  string sort_memory = 17;
+  string local_manifest_path = 15;
+  // Absolute manifest root configured for the Worker's region; empty keeps the
+  // artifacts below worker_dir.
+  string manifest_dir = 18;
+}
+
+message DiffInventoryResult {
+  string local_path = 1;
+  string staged_path = 2;
+  uint64 lines = 3;
+  uint64 raw_bytes = 4;
+  uint64 uploaded_bytes = 5;
+  double upload_speed = 6;
+  int64 upload_duration_ms = 7;
+  int64 rclone_job_id = 8;
+  string missing_path = 9;
+  uint64 missing_lines = 10;
+}
+
+// BuildDiffManifest runs on the processor Worker. manifest_fs/path identify
+// the source raw inventory; target_inventory_fs/path identify destination raw.
+message BuildDiffManifest {
+  string fs = 1;
+  string manifest_fs = 2;
+  string manifest_path = 3;
+  string list_type = 4;
+  string target_inventory_fs = 5;
+  string target_inventory_path = 6;
+  string output_fs = 7;
+  string output_path = 8;
+  string job_id = 9;
+  string remote_config_version = 10;
+  uint32 sort_parallel = 11;
+  string sort_memory = 12;
+  // "sort" materializes sorted source and destination inventories. "compare"
+  // runs comm -23 against the two absolute sorted paths on the same Worker.
+  string phase = 13;
+  string local_source_path = 14;
+  string local_target_path = 15;
+
+  // ---- 以下字段只有 phase="export_attrs" 时有意义 ----
+
+  // export_attrs 是要输出的属性列（大写驼峰）。空 = 只输出 path 一列。
+  //
+  // 取值集合刻意不在此处重复：唯一来源是 agentcontract.AttrColumns，
+  // Server 与 Agent 都从那里读。历史上这里、internal/api、internal/agent
+  // 各抄了一份，其中 Agent 那份遇到不认识的名字直接丢弃 —— 一处拼写漂移
+  // 就会产出少一列的清单，且没有任何报错。
+  repeated string export_attrs = 16;
+  // export_hash 是枚举，不是 bool：默认 "" = 关闭，不读文件内容；"md5sum" = 算 MD5。
+  //
+  // 为什么必须是枚举：这个字段的核心作用是给「后续优化 MD5 性能」留出协议位。
+  // 当前 md5sum 走 Go 标准库 crypto/md5（单缓冲、逐文件）；将来若换成
+  // md5-simd（AVX2/AVX-512 多缓冲，一次并行算 8/16 个文件）或其它实现，
+  // 只需新增一个枚举值 + 服务端开关，协议形状不变、DB 列不变、前端不变。
+  // 用 bool 会把「哪种算法/哪种实现」永久压在协议之外，届时必须改 wire format。
+  string export_hash = 17;
+  // Absolute manifest root configured for the Worker's region; empty keeps the
+  // artifacts below worker_dir.
+  string manifest_dir = 23;
+  // hash_concurrency 是 export_attrs 阶段的跨文件并发数（stat 与 hash 共用
+  // 同一个池）。0 = Agent 默认值（exportAttrDefaultConcurrency）。
+  //
+  // 名字保留是为了 wire 兼容，但语义比名字宽：它控制整个池，不只是 MD5。
+  // 拆 stat/hash 双池时会新增 stat_concurrency，届时本字段收窄为 hash 池。
+  uint32 hash_concurrency = 18;
+  // source_root 是绝对路径根（actual），用来把清单里的相对路径还原成本地路径。
+  string source_root = 19;
+  // source_root_display 是同一个根的 display 形态（alias 配置下的业务可见前缀）。
+  // 为空表示该远端没有配置别名，绝对路径只按 source_root 校验。
+  string source_root_display = 20;
+
+  // dispatch_version 是本轮派发的版本号，由 Server 原子递增后随命令下发。
+  //
+  // 它解决两件事（见 tmp/docs/export-attrs-resume-plan.md §6.2.5）：
+  //   1. 原子认领：sweep 用条件 UPDATE 抢版本，抢赢的才派发，
+  //      两个 sweep 周期重叠时不会重派两次；
+  //   2. 迟到结果围栏：Agent 把收到的版本原样带回结果，
+  //      Server 只接受等于当前版本的，丢弃被取代的旧命令的迟到结果。
+  uint64 dispatch_version = 21;
+
+  // out_prefix 决定这次运行产物的文件名词干（"source" / "source-both" /
+  // "destination-both"）。
+  //
+  // 差异清单会在同一个 job 目录里跑多遍 export_attrs，每遍必须有自己的
+  // 断点和 part 目录；共用一套的话第二遍会读到第一遍的断点，指纹里 Prefix
+  // 一致因而不会拒绝，直接续跑在错误的产物上。
+  // 为空表示单侧导出的历史契约（"source-files.txt"）。
+  string out_prefix = 22;
+}
+
+// CancelManifestOperation stops every active list or diff manifest operation
+// for job_id on this Worker. It also fences a delayed command for the same job.
+message CancelManifestOperation {
+  string job_id = 1;
+  string reason = 2;
+}
+
+message DiffManifestResult {
+  string local_path = 1;
+  string output_path = 2;
+  uint64 source_lines = 3;
+  uint64 destination_lines = 4;
+  uint64 difference_lines = 5;
+  string source_sorted_path = 6;
+  string destination_sorted_path = 7;
+  string source_raw_path = 8;
+  string destination_raw_path = 9;
+
+  // ---- 以下字段只有 phase="export_attrs" 时返回 ----
+
+  string attrs_path = 10;
+  // attrs_lines 是数据行数，不含表头（与 wc -l 差 1）。
+  uint64 attrs_lines = 11;
+  // attrs_bytes 是 attrs 文件的字节数（含表头行）。
+  uint64 attrs_bytes = 12;
+  uint64 hash_bytes = 13;
+  uint64 hash_errors = 14;
+  // attrs_missing 是 stat 返回 ENOENT 被过滤的条目数。
+  uint64 attrs_missing = 15;
+  // attrs_skipped 是绝对路径前缀校验失败被过滤的条目数。
+  uint64 attrs_skipped = 16;
+  // files_path 是同时产出的 source-files.txt 路径。
+  string files_path = 17;
+
+  // ---- 断点续跑的状态回传（见 export-attrs-resume-plan.md §7）----
+
+  // 本次命令是否真正执行。
+  //
+  // false = 另一个执行实例已经持有同一个 (job_id, phase)，本命令没有产出
+  // 任何结果，ResultData 无意义。Server 必须忽略全部结果字段并保持任务
+  // 状态不变 —— 绝不能写回 attrs_lines=0 并标 completed，那会让列表页
+  // 显示"完成，0 个文件"。
+  //
+  // 【必须是 optional】proto3 的 bool 默认是 false，于是"忘了显式赋值"和
+  // "明确表示没执行"在线上无法区分。任何一条返回路径漏填这个字段，Server
+  // 就会把一条完全正常的结果当成"被互斥跳过"而丢弃：任务永远卡在
+  // attributing，日志里却只写着"本阶段正由另一条命令执行"。
+  //
+  // 三态：nil = 未填（按已执行处理）/ true = 已执行 / false = 明确未执行。
+  optional bool executed = 18;
+
+  // 本次是否从断点续跑。
+  //
+  // false 且 resume_reason 为空 = 没有可用断点（首次运行，或断点已被删）。
+  // false 且 resume_reason 非空 = 有断点但没用上，原因见该字段。
+  bool resumed = 19;
+
+  // 续跑时的起始行（1-based）。resumed=false 时为 0。
+  uint64 resumed_from_row = 20;
+
+  // 续跑未命中的机器可读原因；空字符串表示"未尝试"或"已命中"。
+  //
+  // 刻意用 string 而不是 enum：这是诊断标签，不参与控制流；新增取值只需改
+  // 一行常量，不必改 proto + 重新生成 + 前端同步发布；旧前端遇到未知值可以
+  // 退化成显示 resume_detail。
+  //
+  // 取值（白名单在 Agent 侧，Server 只透传）：
+  //   checkpoint_invalid  断点文件损坏 / Version 不匹配
+  //   params_changed      source_root / columns / hash / out_prefix / list_type 变化
+  //   list_changed        清单 list_path / list_size / list_mod_time 不一致
+  //   partial_missing     finished_batches 里的批号对应的 part 文件不存在
+  //   checkpoint_expired  now - updated_at > attr_resume_max_age
+  //   resume_disabled     配置为 0，续跑被显式关闭
+  //
+  // 消费方必须对未知值兜底，这样 Agent 先升级也不会让页面空白。
+  string resume_reason = 21;
+
+  // 人类可读的说明，直接给前端展示。枚举给机器，这个给人。
+  string resume_detail = 22;
+
+  // dispatch_version 从命令原样回传，供 Server 做迟到结果围栏。
+  // 旧 Agent 不回传 -> 0；Server 对 0 采取"不做围栏"的宽松处理。
+  uint64 dispatch_version = 23;
+}
+
+message UpgradeAgent {
+  string target_version = 1;
+  string node_uid = 2;
+  string state_store_id = 3;
+  bool include_rclone = 4;
+}

@@ -1,0 +1,12 @@
+BEGIN;
+
+DROP TABLE IF EXISTS insight_snapshots;
+DROP TABLE IF EXISTS custom_regions;
+DROP TABLE IF EXISTS remotes;
+DROP TABLE IF EXISTS audit_logs;
+DROP TABLE IF EXISTS conflicts;
+DROP TABLE IF EXISTS workers;
+DROP TABLE IF EXISTS shards;
+DROP TABLE IF EXISTS tasks;
+
+COMMIT;

@@ -1,0 +1,6 @@
+BEGIN;
+
+ALTER TABLE tasks DROP COLUMN IF EXISTS progress_epoch;
+ALTER TABLE tasks DROP COLUMN IF EXISTS progress_pct;
+
+COMMIT;

@@ -1,0 +1,1 @@
+DROP INDEX CONCURRENTLY result_sessions_expires_at_idx;

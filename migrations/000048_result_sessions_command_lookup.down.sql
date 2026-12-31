@@ -1,0 +1,1 @@
+DROP INDEX CONCURRENTLY result_sessions_command_idx;

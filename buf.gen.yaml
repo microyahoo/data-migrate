@@ -1,0 +1,10 @@
+version: v1
+plugins:
+  - plugin: go
+    out: .
+    opt:
+      - module=github.com/microyahoo/dataflux
+  - plugin: go-grpc
+    out: .
+    opt:
+      - module=github.com/microyahoo/dataflux

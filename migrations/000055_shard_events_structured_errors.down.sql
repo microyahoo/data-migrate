@@ -1,0 +1,1 @@
+DROP INDEX CONCURRENTLY shard_events_attempt_error_idx;

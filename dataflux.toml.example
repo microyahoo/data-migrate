@@ -1,0 +1,182 @@
+# dataflux.toml.example
+#
+# Copy this file to dataflux.toml (or any name you like) and fill in
+# the values for your environment. Pass the path via:
+#
+#   ./server --config /path/to/prod.toml
+#
+# Priority: command-line flags > this file > built-in defaults.
+# Any section or key can be omitted; omitted keys fall back to defaults.
+#
+# Server 日志通过 --log-format / DATAFLUX_LOG_FORMAT（json|console）与
+# --debug / DATAFLUX_LOG_LEVEL（debug|info|warn|error）配置，默认 json+info。
+
+# ─────────────────────────── HTTP server ───────────────────────────
+[server]
+
+# TCP address the control plane listens on.
+# Default: ":8080"
+addr = ":8080"
+metrics_addr = ":9091"
+# Deployment version shown beside the DataFlux logo. Container deployments
+# normally set this from the image tag through DATAFLUX_VERSION.
+version = "dev"
+# Browser-uploaded manifests are buffered in the system temp dir while they are
+# imported. Override with the DATAFLUX_SERVER_UPLOAD_TEMP_DIR environment
+# variable (not configurable here) when /tmp is read-only.
+
+# ─────────────────────────── Scheduler ─────────────────────────────
+# [scheduler]
+
+# Maximum shards concurrently in flight on a single worker.
+# Each shard transfers up to the task's "transfers" files in parallel
+# (default 8), so the effective per-worker transfer streams are roughly
+# max_shards_per_worker × task-transfers. Raise cautiously: oversized
+# values can overload the rclone daemon on the worker.
+# Default: 8
+# max_shards_per_worker = 8
+
+# How many times a failed shard is automatically re-dispatched before it is
+# left failed for manual review. rclone already retries internally per
+# transfer, so shard-level retries add little; 0 disables them and surfaces
+# the real error immediately. Omit this line to fall back to the built-in
+# default of 3.
+max_shard_retries = 0
+
+# ─────────────────────────── PostgreSQL ────────────────────────────
+[postgres]
+
+# libpq-compatible connection string.
+# Leave empty (or omit the whole section) to use the in-memory store
+# (data is lost on restart – development only).
+#
+# Tuning tips:
+#   pool_max_conns  – max open connections per pool (default 4)
+#   connect_timeout – seconds before a new connection times out
+#
+# Example (local dev):
+#   dsn = "postgres://postgres:postgres@localhost:5432/dataflux"
+#
+# Example (production with SSL):
+#   dsn = "postgres://app:secret@pg.internal:5432/dataflux?sslmode=require&pool_max_conns=20&connect_timeout=5"
+dsn = "postgres://user:password@localhost:5432/dataflux?sslmode=disable&pool_max_conns=10&connect_timeout=5"
+
+# ─────────────────────────── Redis ─────────────────────────────────
+[redis]
+
+# "host:port" of the Redis instance.
+# Leave empty (or omit the whole section) to use the in-memory
+# baseline store (single-node only, baselines lost on restart).
+#
+# When set, Redis is used for:
+#   - Baseline snapshots  key: dm:baseline:{taskID}  (HSET/HGETALL)
+#   - Distributed scan lock  key: dm:lock:scan:{taskID}  (SET NX EX)
+#   - Worker round-robin counter  key: dm:worker:rr  (INCR)
+#
+# Example (local dev):
+#   addr = "localhost:6379"
+#
+# Example (production with Sentinel / cluster use the addr of the
+# primary or a load-balanced endpoint):
+#   addr = "redis.internal:6379"
+addr = "localhost:6379"
+
+# AUTH password – leave empty if Redis runs without authentication.
+password = ""
+
+# Logical database index (0-15). Default 0.
+# Use a non-zero value to share a Redis instance across environments
+# without key collisions.
+db = 0
+
+# ─────────────────────── Remote parameter defaults ─────────────────
+# rclone parameters the console offers when a remote is created. Each candidate
+# appears as a switch in the remote form: turning it on writes the key into that
+# remote's params, turning it off removes it and records the decision in
+# params.dm_defaults_disabled.
+#
+# Only the accepted values are stored per remote, so changing this section never
+# rewrites an existing remote's params. It does change what is pushed to Workers:
+# a key here is also sent to remotes whose params lack it, which is how remotes
+# created before this existed keep working. Omitting a key keeps the built-in
+# default; setting it to "" drops that candidate AND stops it being sent as a
+# fallback. Unknown keys are rejected at startup, because a Worker would reject
+# every remote's config push for one bad key.
+#
+# Note that no_check_bucket, disable_checksum and chunk_size are sent as
+# fallbacks as well, so an existing s3 remote does start skipping the
+# target-bucket probe and the pre-upload MD5 pass and using 64Mi chunks even
+# though its stored params do not change.
+#
+# [remote_defaults.s3]
+# env_auth = "false"          # 不探测环境凭证（Worker 上没有 AWS_* 时探测会报错）
+# no_check_bucket = "true"    # 上传前不检查目标桶（files-from + 部分网关会报 TooManyBuckets）
+# disable_checksum = "true"   # 上传前不预计算 MD5（否则大文件要读完整文件才开始传）
+# chunk_size = "64Mi"         # 多段上传分片大小：5–5120 的整数 Mi（控制台按 Mi 编辑）
+#
+# [remote_defaults.sftp]
+# disable_hashcheck = "true"  # 关闭 SFTP hash 探测（省一次 SSH exec + 整文件重读）
+# idle_timeout = "0"          # 空闲不主动断开
+# connections = "90"          # 单 Worker 并发 SFTP 连接上限
+# set_modtime = "false"       # 不同步目标文件修改时间
+
+# ─────────────────────────── Authentication ───────────────────────
+[auth]
+# Explicitly disable all authentication and authorization. This grants every
+# request administrator access and cannot be combined with IAM. Leave false
+# outside a trusted, network-isolated environment.
+disabled = false
+session_ttl_hours = 8
+# Enable this behind an HTTPS ingress, where the Go process sees HTTP.
+cookie_secure = true
+
+# DataFlux supports IAM SSO + ABAC only. Set auth.disabled=true explicitly for
+# a trusted standalone deployment without authentication.
+[auth.iam]
+issuer = "https://iam.example.com/iam"
+client_id = "replace-with-iam-client-id"
+client_secret = "replace-with-iam-client-secret"
+redirect_url = "https://dataflux.example.com/api/auth/iam/callback"
+post_logout_redirect_url = "https://dataflux.example.com/login"
+tenant_name = "example"
+tenant_id = "your-tenant-id"
+scopes = "openid profile email"
+resource_service = "dataflux"
+resource_region = "*"
+http_timeout_seconds = 3
+authorization_cache_seconds = 300
+# Matches the issuer claim used by IAM access tokens.
+token_issuer = "iam"
+# API clients may send IAM JWT or pat_ tokens as Authorization: Bearer.
+bearer_auth_enabled = true
+jwks_cache_seconds = 1800
+introspection_cache_seconds = 120
+
+# Feishu notifications for task creators. Leave both empty to disable; the
+# "飞书通知" switch in the create-task form stays hidden until they are set.
+# The app needs the im:message:send_as_bot scope.
+[feishu]
+app_id = ""
+app_secret = ""
+# base_url = "https://open.feishu.cn"
+
+# Workers are not declared in Server configuration. Each dataflux-agent uses
+# DATAFLUX_SERVER_GRPC_ADDR and DATAFLUX_WORKER_ID to connect dynamically.
+
+[monitoring]
+# Match the VictoriaMetrics scrape interval (30 or 60 seconds).
+scrape_interval_seconds = 30
+# For standalone servers without Kubernetes or cAdvisor.
+process_mode = false
+# Enable the native service monitor independently of Worker history and Grafana.
+server_enabled = false
+# Native transfer history for task owners and admins (requires schema 68).
+task_enabled = false
+# Optional native monitoring history. Requires a VictoriaMetrics tenant base URL with MetricsQL support.
+# query_url = "https://vm.example/select/0/prometheus"
+# Exact cluster label. Empty matches only metrics with an absent or empty cluster label.
+# query_cluster = ""
+enabled = false
+environment = "example"
+grafana_url = "https://grafana.example.com"
+datasource_uid = "dataflux-example-ds"

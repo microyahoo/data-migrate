@@ -1,0 +1,29 @@
+groups:
+  -
+    name: "dataflux-drmlp"
+    interval: "15s"
+    rules:
+      -
+        alert: "DataFluxDrmlpTaskRunningTooLong"
+        expr: |-
+          max by(namespace,task_id,execution_id,task_url,owner_display_name) (
+          ((dataflux_task_execution_elapsed_seconds{namespace="dataflux",job="dataflux-metrics",owner=~"(^|:)drmlp$"})
+          and on(namespace,job,instance)
+          ((((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="business"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          (dataflux_business_observation_valid{namespace="dataflux",job="dataflux-metrics"} == 1))) > 1800
+          )
+        for: "1m"
+        labels:
+          severity: "warning"
+          category: "task_sync"
+        annotations:
+          summary: "drmlp用户任务运行超过30分钟未结束"
+          description: "owner匹配drmlp的活跃执行自开始已超过30分钟且仍在importing/running；正常大任务同样会触发，属提醒不是异常判定；执行结束（成功/失败/取消）序列即消失并恢复。owner按(^|:)drmlp$匹配IAM主体。"
+          notification_mode: "state_valid_recovery_required"

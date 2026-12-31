@@ -1,0 +1,1 @@
+DROP INDEX CONCURRENTLY shard_attempts_monitor_finished_idx;

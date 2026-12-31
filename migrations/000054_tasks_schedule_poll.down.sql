@@ -1,0 +1,1 @@
+DROP INDEX CONCURRENTLY tasks_scheduled_created_idx;

@@ -1,0 +1,6 @@
+BEGIN;
+
+ALTER TABLE tasks  DROP COLUMN IF EXISTS total_files;
+ALTER TABLE shards DROP COLUMN IF EXISTS total_files;
+
+COMMIT;

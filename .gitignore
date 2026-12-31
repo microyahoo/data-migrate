@@ -1,0 +1,38 @@
+.vscode/launch.json
+dist/
+bin/
+.tools/
+
+# local build outputs / binaries (root-level only)
+/dataflux-server
+/dataflux-agent
+/dataflux-db
+/*-server
+/*-agent
+/*-migrate
+/server
+cmd/server/static/assets/*.map
+
+# local secrets and credentials
+.env
+.env.*
+!.env.example
+get_token.sh
+storage_ips.csv
+*.pem
+*.key
+
+# local runtime artifacts and logs
+*.log
+tmp/
+tools-server-files/
+deploy/local/*.pid
+deploy/local/*.log
+coverage.out
+
+# dependencies
+node_modules/
+web/node_modules/
+web/test-results/
+web/playwright-report/
+

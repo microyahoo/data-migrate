@@ -1,0 +1,1 @@
+DROP INDEX CONCURRENTLY result_sessions_worker_status_created_idx;

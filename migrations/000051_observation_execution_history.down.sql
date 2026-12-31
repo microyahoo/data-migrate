@@ -1,0 +1,1 @@
+DROP INDEX CONCURRENTLY observation_executions_task_started_idx;

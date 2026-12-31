@@ -1,0 +1,17 @@
+# CI 镜像：在官方 golang 基础上预装 E2E 所需的 openssh-server。
+# worker 间的跨 region SFTP 互连需要容器内有 sshd；key 与 sshd 的启动由
+# deploy/ci/setup-sshd.sh 在运行时完成（key 不固化在镜像层）。
+#
+# 构建并推送（示例）：
+#   docker build -f deploy/ci/Dockerfile.e2e \
+#     -t ghcr.io/microyahoo/dataflux/golang-e2e:1.25 .
+#   docker push ghcr.io/microyahoo/dataflux/golang-e2e:1.25
+ARG BASE_IMAGE=golang:1.25
+FROM ${BASE_IMAGE}
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends openssh-server openssh-client ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY deploy/ci/setup-sshd.sh /usr/local/bin/setup-sshd.sh
+RUN chmod 0755 /usr/local/bin/setup-sshd.sh

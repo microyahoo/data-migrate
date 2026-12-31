@@ -1,0 +1,10 @@
+BEGIN;
+
+ALTER TABLE tasks DROP COLUMN IF EXISTS shard_files_done;
+ALTER TABLE tasks DROP COLUMN IF EXISTS shard_bytes_done;
+ALTER TABLE tasks DROP COLUMN IF EXISTS shards_failed;
+ALTER TABLE tasks DROP COLUMN IF EXISTS shards_running;
+ALTER TABLE tasks DROP COLUMN IF EXISTS shards_done;
+ALTER TABLE tasks DROP COLUMN IF EXISTS shards_total;
+
+COMMIT;

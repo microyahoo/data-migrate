@@ -1,0 +1,26 @@
+# Optional external Agent endpoint for Traefik. This manifest is deliberately
+# outside deploy/k8s/*.yaml and is not applied by deploy/deploy.sh. Apply it as
+# part of the environment's managed deployment only after its HTTP Ingress and
+# TLS policy have been reviewed.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: dataflux-agent-grpc
+  namespace: dataflux
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: https
+    traefik.ingress.kubernetes.io/router.priority: "100"
+    traefik.ingress.kubernetes.io/service.serversscheme: h2c
+spec:
+  ingressClassName: large-lb
+  rules:
+    - host: dataflux.example.com
+      http:
+        paths:
+          - path: /dataflux.agent.v1.AgentControlService
+            pathType: Prefix
+            backend:
+              service:
+                name: dataflux-agent-grpc
+                port:
+                  name: agent-grpc

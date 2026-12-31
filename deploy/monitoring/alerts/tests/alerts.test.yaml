@@ -1,0 +1,1840 @@
+rule_files:
+  - "../rules/core.yaml"
+  - "../rules/optional.yaml"
+  - "../rules/drmlp.yaml"
+evaluation_interval: "15s"
+tests:
+  -
+    name: "全部目标消失与全部up零保持同一身份-缺失"
+    interval: "15s"
+    input_series: []
+    promql_expr_test:
+      -
+        expr: |-
+          label_replace(vector(1), "namespace", "dataflux", "", "")
+          unless on(namespace)
+          (max by(namespace) (
+          max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          )
+          ) == 1)
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{namespace=\"dataflux\"}"
+            value: 1
+  -
+    name: "全部目标消失与全部up零保持同一身份-失败"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0x40"
+    promql_expr_test:
+      -
+        expr: |-
+          label_replace(vector(1), "namespace", "dataflux", "", "")
+          unless on(namespace)
+          (max by(namespace) (
+          max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          )
+          ) == 1)
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{namespace=\"dataflux\"}"
+            value: 1
+  -
+    name: "备用可抓取只能证明监控可用"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"standby:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+    promql_expr_test:
+      -
+        expr: |-
+          label_replace(vector(1), "namespace", "dataflux", "", "")
+          unless on(namespace)
+          (max by(namespace) (
+          max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          )
+          ) == 1)
+        eval_time: "10m"
+        exp_samples: []
+      -
+        expr: |-
+          label_replace(vector(1), "namespace", "dataflux", "", "")
+          unless on(namespace)
+          (max by(namespace) (
+          (((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="business"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} <= 120)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          (dataflux_business_observation_valid{namespace="dataflux",job="dataflux-metrics"} == 1)
+          ) == 1)
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{namespace=\"dataflux\"}"
+            value: 1
+  -
+    name: "业务采集正常"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0+15x40"
+      -
+        series: "dataflux_business_observation_valid{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+    promql_expr_test:
+      -
+        expr: |-
+          label_replace(vector(1), "namespace", "dataflux", "", "")
+          unless on(namespace)
+          (max by(namespace) (
+          (((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="business"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} <= 120)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          (dataflux_business_observation_valid{namespace="dataflux",job="dataflux-metrics"} == 1)
+          ) == 1)
+        eval_time: "10m"
+        exp_samples: []
+  -
+    name: "取消积压已恢复时不告警"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0+15x40"
+      -
+        series: "dataflux_business_observation_valid{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_task_canceling_executions{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",task_type=\"sync\"}"
+        values: "1 0x39"
+    promql_expr_test:
+      -
+        expr: |-
+          max by(namespace,region,task_type) (
+          ((dataflux_task_canceling_executions{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance)
+          ((((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="business"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          (dataflux_business_observation_valid{namespace="dataflux",job="dataflux-metrics"} == 1))) > 0
+          )
+        eval_time: "10m"
+        exp_samples: []
+  -
+    name: "仍有取消收尾积压"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0+15x40"
+      -
+        series: "dataflux_business_observation_valid{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_task_canceling_executions{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",task_type=\"sync\"}"
+        values: "1x40"
+    promql_expr_test:
+      -
+        expr: |-
+          max by(namespace,region,task_type) (
+          ((dataflux_task_canceling_executions{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance)
+          ((((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="business"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          (dataflux_business_observation_valid{namespace="dataflux",job="dataflux-metrics"} == 1))) > 0
+          )
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{namespace=\"dataflux\",region=\"idc\",task_type=\"sync\"}"
+            value: 1
+  -
+    name: "独立 rcd 长期未收敛"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0+15x40"
+      -
+        series: "dataflux_business_observation_valid{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_rcd_oldest_unresolved_assignment_seconds{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "901x40"
+    promql_expr_test:
+      -
+        expr: |-
+          max by(namespace) (
+          ((dataflux_rcd_oldest_unresolved_assignment_seconds{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance)
+          ((((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="business"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          (dataflux_business_observation_valid{namespace="dataflux",job="dataflux-metrics"} == 1))) > 900
+          )
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{namespace=\"dataflux\"}"
+            value: 901
+  -
+    name: "独立 rcd 业务快照失效时保留未知"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0+15x40"
+      -
+        series: "dataflux_business_observation_valid{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0x40"
+      -
+        series: "dataflux_rcd_oldest_unresolved_assignment_seconds{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "901x40"
+    promql_expr_test:
+      -
+        expr: |-
+          max by(namespace) (
+          ((dataflux_rcd_oldest_unresolved_assignment_seconds{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance)
+          ((((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="business"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          (dataflux_business_observation_valid{namespace="dataflux",job="dataflux-metrics"} == 1))) > 900
+          )
+        eval_time: "10m"
+        exp_samples: []
+  -
+    name: "独立 rcd 等待仍在阈值内"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0+15x40"
+      -
+        series: "dataflux_business_observation_valid{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_rcd_oldest_unresolved_assignment_seconds{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "900x40"
+    promql_expr_test:
+      -
+        expr: |-
+          max by(namespace) (
+          ((dataflux_rcd_oldest_unresolved_assignment_seconds{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance)
+          ((((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="business"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          (dataflux_business_observation_valid{namespace="dataflux",job="dataflux-metrics"} == 1))) > 900
+          )
+        eval_time: "10m"
+        exp_samples: []
+  -
+    name: "新鲜但业务有效性为零"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0+15x40"
+      -
+        series: "dataflux_business_observation_valid{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0x40"
+    promql_expr_test:
+      -
+        expr: |-
+          label_replace(vector(1), "namespace", "dataflux", "", "")
+          unless on(namespace)
+          (max by(namespace) (
+          (((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="business"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} <= 120)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          (dataflux_business_observation_valid{namespace="dataflux",job="dataflux-metrics"} == 1)
+          ) == 1)
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{namespace=\"dataflux\"}"
+            value: 1
+  -
+    name: "业务开关误关闭不可漏报"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0x40"
+    promql_expr_test:
+      -
+        expr: |-
+          label_replace(vector(1), "namespace", "dataflux", "", "")
+          unless on(namespace)
+          (max by(namespace) (
+          (((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="business"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} <= 120)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          (dataflux_business_observation_valid{namespace="dataflux",job="dataflux-metrics"} == 1)
+          ) == 1)
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{namespace=\"dataflux\"}"
+            value: 1
+  -
+    name: "库存不采用30秒新鲜度"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"task_inventory\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"task_inventory\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "480x40"
+      -
+        series: "dataflux_task_inventory_valid{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+    promql_expr_test:
+      -
+        expr: |-
+          label_replace(vector(1), "namespace", "dataflux", "", "")
+          unless on(namespace)
+          (max by(namespace) (
+          (((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="task_inventory"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="task_inventory"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="task_inventory"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="task_inventory"} <= 300)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          (dataflux_task_inventory_valid{namespace="dataflux",job="dataflux-metrics"} == 1)
+          ) == 1)
+        eval_time: "10m"
+        exp_samples: []
+  -
+    name: "正常新鲜快照中的离线Worker"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"worker\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"worker\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0+15x40"
+      -
+        series: "dataflux_worker_connected{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "0x40"
+      -
+        series: "dataflux_worker_scheduling_state{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",state=\"enabled\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+    promql_expr_test:
+      -
+        expr: |-
+          max by(namespace,worker_id,region,worker_url,ip_address) (
+          (((dataflux_worker_connected{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance)
+          (((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="worker"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))) == 0)
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_scheduling_state{namespace="dataflux",job="dataflux-metrics",state="enabled"} == 1)
+          )
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{ip_address=\"10.0.0.1\",namespace=\"dataflux\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+            value: 0
+  -
+    name: "未配置链接时离线告警仍按基础身份触发"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"worker\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"worker\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0+15x40"
+      -
+        series: "dataflux_worker_connected{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",worker_id=\"worker-2\"}"
+        values: "0x40"
+      -
+        series: "dataflux_worker_scheduling_state{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",state=\"enabled\",worker_id=\"worker-2\"}"
+        values: "1x40"
+    promql_expr_test:
+      -
+        expr: |-
+          max by(namespace,worker_id,region,worker_url,ip_address) (
+          (((dataflux_worker_connected{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance)
+          (((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="worker"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))) == 0)
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_scheduling_state{namespace="dataflux",job="dataflux-metrics",state="enabled"} == 1)
+          )
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{namespace=\"dataflux\",region=\"idc\",worker_id=\"worker-2\"}"
+            value: 0
+  -
+    name: "备用节点旧Worker快照不可参与"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"worker\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"worker\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0+15x40"
+      -
+        series: "dataflux_worker_connected{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"standby:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"standby\"}"
+        values: "1x40"
+      -
+        series: "dataflux_worker_connected{cluster=\"cluster-a\",instance=\"standby:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"standby\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "0x40"
+      -
+        series: "dataflux_worker_scheduling_state{cluster=\"cluster-a\",instance=\"standby:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"standby\",region=\"idc\",state=\"enabled\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"worker\",instance=\"standby:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"standby\"}"
+        values: "0x40"
+    promql_expr_test:
+      -
+        expr: |-
+          max by(namespace,worker_id,region,worker_url,ip_address) (
+          (((dataflux_worker_connected{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance)
+          (((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="worker"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))) == 0)
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_scheduling_state{namespace="dataflux",job="dataflux-metrics",state="enabled"} == 1)
+          )
+        eval_time: "10m"
+        exp_samples: []
+  -
+    name: "旧快照不能启动离线告警"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"worker\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"worker\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "300x40"
+      -
+        series: "dataflux_worker_connected{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "0x40"
+      -
+        series: "dataflux_worker_scheduling_state{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",state=\"enabled\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+    promql_expr_test:
+      -
+        expr: |-
+          max by(namespace,worker_id,region,worker_url,ip_address) (
+          (((dataflux_worker_connected{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance)
+          (((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="worker"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))) == 0)
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_scheduling_state{namespace="dataflux",job="dataflux-metrics",state="enabled"} == 1)
+          )
+        eval_time: "10m"
+        exp_samples: []
+      -
+        expr: |-
+          label_replace(vector(1), "namespace", "dataflux", "", "")
+          unless on(namespace)
+          (max by(namespace) (
+          ((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="worker"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} <= 120)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)
+          ) == 1)
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{namespace=\"dataflux\"}"
+            value: 1
+  -
+    name: "不可观测不能被报为可观测停滞"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0+15x40"
+      -
+        series: "dataflux_business_observation_valid{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_task_no_progress_observable_seconds{cluster=\"cluster-a\",execution_id=\"execution-1\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",owner_display_name=\"\\u5f20\\u4e09\",phase=\"transferring\",pod=\"primary\",region=\"idc\",task_id=\"task-1\",task_type=\"sync\",task_url=\"/tasks/task-1\"}"
+        values: "2000x40"
+      -
+        series: "dataflux_task_execution_observable{cluster=\"cluster-a\",execution_id=\"execution-1\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",owner_display_name=\"\\u5f20\\u4e09\",phase=\"transferring\",pod=\"primary\",region=\"idc\",task_id=\"task-1\",task_name=\"\\u540c\\u6b65\\u6d4b\\u8bd5\",task_type=\"sync\",task_url=\"/tasks/task-1\"}"
+        values: "0x40"
+      -
+        series: "dataflux_task_execution_unobservable_seconds{cluster=\"cluster-a\",execution_id=\"execution-1\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",owner_display_name=\"\\u5f20\\u4e09\",pod=\"primary\",reason=\"shard_unknown\",region=\"idc\",task_id=\"task-1\",task_type=\"sync\",task_url=\"/tasks/task-1\"}"
+        values: "1900x40"
+    promql_expr_test:
+      -
+        expr: |-
+          max by(namespace,task_id,execution_id,task_url,owner_display_name) (
+          (((dataflux_task_no_progress_observable_seconds{namespace="dataflux",job="dataflux-metrics",phase=~"transferring|verifying"})
+          and on(namespace,job,instance)
+          ((((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="business"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          (dataflux_business_observation_valid{namespace="dataflux",job="dataflux-metrics"} == 1))) > 1800)
+          and on(namespace,job,instance,task_id,execution_id)
+          (dataflux_task_execution_observable{namespace="dataflux",job="dataflux-metrics"} == 1)
+          )
+        eval_time: "10m"
+        exp_samples: []
+      -
+        expr: |-
+          max by(namespace,task_id,execution_id,task_url,owner_display_name) (
+          ((dataflux_task_execution_unobservable_seconds{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance)
+          ((((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="business"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          (dataflux_business_observation_valid{namespace="dataflux",job="dataflux-metrics"} == 1))) > 1800
+          )
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{execution_id=\"execution-1\",namespace=\"dataflux\",owner_display_name=\"\\u5f20\\u4e09\",task_id=\"task-1\",task_url=\"/tasks/task-1\"}"
+            value: 1900
+  -
+    name: "可观测停滞"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0+15x40"
+      -
+        series: "dataflux_business_observation_valid{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_task_no_progress_observable_seconds{cluster=\"cluster-a\",execution_id=\"execution-1\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",owner_display_name=\"\\u5f20\\u4e09\",phase=\"verifying\",pod=\"primary\",region=\"idc\",task_id=\"task-1\",task_type=\"sync\",task_url=\"/tasks/task-1\"}"
+        values: "1900x40"
+      -
+        series: "dataflux_task_execution_observable{cluster=\"cluster-a\",execution_id=\"execution-1\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",owner_display_name=\"\\u5f20\\u4e09\",phase=\"verifying\",pod=\"primary\",region=\"idc\",task_id=\"task-1\",task_name=\"\\u540c\\u6b65\\u6d4b\\u8bd5\",task_type=\"sync\",task_url=\"/tasks/task-1\"}"
+        values: "1x40"
+    promql_expr_test:
+      -
+        expr: |-
+          max by(namespace,task_id,execution_id,task_url,owner_display_name) (
+          (((dataflux_task_no_progress_observable_seconds{namespace="dataflux",job="dataflux-metrics",phase=~"transferring|verifying"})
+          and on(namespace,job,instance)
+          ((((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="business"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          (dataflux_business_observation_valid{namespace="dataflux",job="dataflux-metrics"} == 1))) > 1800)
+          and on(namespace,job,instance,task_id,execution_id)
+          (dataflux_task_execution_observable{namespace="dataflux",job="dataflux-metrics"} == 1)
+          )
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{execution_id=\"execution-1\",namespace=\"dataflux\",owner_display_name=\"\\u5f20\\u4e09\",task_id=\"task-1\",task_url=\"/tasks/task-1\"}"
+            value: 1900
+  -
+    name: "业务失效不报排队异常"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0+15x40"
+      -
+        series: "dataflux_business_observation_valid{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0x40"
+      -
+        series: "dataflux_task_queue_wait_seconds{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",owner_display_name=\"\\u5f20\\u4e09\",pod=\"primary\",queue_id=\"queue-1\",task_id=\"task-1\",task_url=\"/tasks/task-1\"}"
+        values: "2000x40"
+    promql_expr_test:
+      -
+        expr: |-
+          max by(namespace,task_id,queue_id,task_url,owner_display_name) (
+          ((dataflux_task_queue_wait_seconds{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance)
+          ((((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="business"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          (dataflux_business_observation_valid{namespace="dataflux",job="dataflux-metrics"} == 1))) > 1800
+          )
+        eval_time: "10m"
+        exp_samples: []
+  -
+    name: "失败事件跨Pod和可变姓名仅保留一次"
+    interval: "15s"
+    input_series:
+      -
+        series: "dataflux_task_execution_failure_timestamp_seconds{cluster=\"cluster-a\",execution_id=\"execution-1\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",owner_display_name=\"\\u65e7\\u540d\\u5b57\",phase=\"importing\",pod=\"primary\",region=\"idc\",task_id=\"task-1\",task_type=\"sync\",task_url=\"/tasks/task-1\"}"
+        values: "550x40"
+      -
+        series: "dataflux_task_execution_failure_timestamp_seconds{cluster=\"cluster-a\",execution_id=\"execution-1\",instance=\"old:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",owner_display_name=\"\\u65b0\\u540d\\u5b57\",phase=\"transferring\",pod=\"old\",region=\"idc\",task_id=\"task-1\",task_type=\"sync\",task_url=\"/tasks/task-1\"}"
+        values: "550x40"
+    promql_expr_test:
+      -
+        expr: |-
+          max by(namespace,task_id,execution_id,task_url) (
+          (dataflux_task_execution_failure_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} > 0) and (time() - dataflux_task_execution_failure_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} >= 0) and (time() - dataflux_task_execution_failure_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} <= 86400)
+          )
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{execution_id=\"execution-1\",namespace=\"dataflux\",task_id=\"task-1\",task_url=\"/tasks/task-1\"}"
+            value: 550
+  -
+    name: "失败事件拒绝未来及窗口外时间"
+    interval: "15s"
+    input_series:
+      -
+        series: "dataflux_task_execution_failure_timestamp_seconds{cluster=\"cluster-a\",execution_id=\"execution-1\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",owner_display_name=\"\\u5f20\\u4e09\",pod=\"primary\",region=\"idc\",task_id=\"task-1\",task_type=\"sync\",task_url=\"/tasks/task-1\"}"
+        values: "1000x40"
+      -
+        series: "dataflux_task_execution_failure_timestamp_seconds{cluster=\"cluster-a\",execution_id=\"old\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",owner_display_name=\"\\u5f20\\u4e09\",pod=\"primary\",region=\"idc\",task_id=\"task-1\",task_type=\"sync\",task_url=\"/tasks/task-1\"}"
+        values: "-100000x40"
+    promql_expr_test:
+      -
+        expr: |-
+          max by(namespace,task_id,execution_id,task_url) (
+          (dataflux_task_execution_failure_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} > 0) and (time() - dataflux_task_execution_failure_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} >= 0) and (time() - dataflux_task_execution_failure_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} <= 86400)
+          )
+        eval_time: "10m"
+        exp_samples: []
+  -
+    name: "区域无Worker必须有显式零"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0+15x40"
+      -
+        series: "dataflux_business_observation_valid{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_region_due_tasks{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",task_type=\"sync\"}"
+        values: "2x40"
+    promql_expr_test:
+      -
+        expr: |-
+          (sum by(namespace,region) (
+          max by(namespace,region,task_type) (
+          (dataflux_region_due_tasks{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance)
+          ((((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="business"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          (dataflux_business_observation_valid{namespace="dataflux",job="dataflux-metrics"} == 1))
+          )
+          ) > 0)
+          and on(namespace,region)
+          (max by(namespace,region) (
+          (dataflux_region_eligible_workers{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance)
+          ((((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="business"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          (dataflux_business_observation_valid{namespace="dataflux",job="dataflux-metrics"} == 1))
+          ) == 0)
+        eval_time: "10m"
+        exp_samples: []
+  -
+    name: "区域资格数不重复相加"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"business\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0+15x40"
+      -
+        series: "dataflux_business_observation_valid{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_region_due_tasks{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",task_type=\"sync\"}"
+        values: "2x40"
+      -
+        series: "dataflux_region_due_tasks{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",task_type=\"landing\"}"
+        values: "1x40"
+      -
+        series: "dataflux_region_eligible_workers{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\"}"
+        values: "0x40"
+    promql_expr_test:
+      -
+        expr: |-
+          (sum by(namespace,region) (
+          max by(namespace,region,task_type) (
+          (dataflux_region_due_tasks{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance)
+          ((((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="business"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          (dataflux_business_observation_valid{namespace="dataflux",job="dataflux-metrics"} == 1))
+          )
+          ) > 0)
+          and on(namespace,region)
+          (max by(namespace,region) (
+          (dataflux_region_eligible_workers{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance)
+          ((((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="business"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="business"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          (dataflux_business_observation_valid{namespace="dataflux",job="dataflux-metrics"} == 1))
+          ) == 0)
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{namespace=\"dataflux\",region=\"idc\"}"
+            value: 3
+  -
+    name: "容量零不得产生满盘告警"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"worker\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"worker\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0+15x40"
+      -
+        series: "dataflux_worker_connected{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+      -
+        series: "dataflux_worker_resource_protocol_supported{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+      -
+        series: "dataflux_worker_resource_sample_state{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",state=\"fresh\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+      -
+        series: "dataflux_worker_filesystem_capacity_bytes{cluster=\"cluster-a\",filesystem_id=\"fs-1\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",path=\"/\",pod=\"primary\",read_only=\"false\",region=\"idc\",role=\"root\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "0x40"
+      -
+        series: "dataflux_worker_filesystem_available_bytes{cluster=\"cluster-a\",filesystem_id=\"fs-1\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",path=\"/\",pod=\"primary\",read_only=\"false\",region=\"idc\",role=\"root\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "0x40"
+      -
+        series: "dataflux_worker_filesystem_available{cluster=\"cluster-a\",filesystem_id=\"fs-1\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",path=\"/\",pod=\"primary\",read_only=\"false\",region=\"idc\",role=\"root\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+    promql_expr_test:
+      -
+        expr: |-
+          max by(namespace,worker_id,region,worker_url,ip_address,filesystem_id) (
+          ((((1 - dataflux_worker_filesystem_available_bytes{namespace="dataflux",job="dataflux-metrics",read_only!="true",role="root"} / dataflux_worker_filesystem_capacity_bytes{namespace="dataflux",job="dataflux-metrics",read_only!="true",role="root"}) and (dataflux_worker_filesystem_capacity_bytes{namespace="dataflux",job="dataflux-metrics",read_only!="true",role="root"} > 0) and (dataflux_worker_filesystem_available{namespace="dataflux",job="dataflux-metrics",read_only!="true",role="root"} == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          ((((dataflux_worker_connected{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="worker"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_protocol_supported{namespace="dataflux",job="dataflux-metrics"} == 1))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_sample_state{namespace="dataflux",job="dataflux-metrics",state="fresh"} == 1))) > 0.95
+          )
+        eval_time: "10m"
+        exp_samples: []
+  -
+    name: "逐文件系统满盘"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"worker\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"worker\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0+15x40"
+      -
+        series: "dataflux_worker_connected{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+      -
+        series: "dataflux_worker_resource_protocol_supported{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+      -
+        series: "dataflux_worker_resource_sample_state{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",state=\"fresh\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+      -
+        series: "dataflux_worker_filesystem_capacity_bytes{cluster=\"cluster-a\",filesystem_id=\"fs-1\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",path=\"/\",pod=\"primary\",read_only=\"false\",region=\"idc\",role=\"root\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "100x40"
+      -
+        series: "dataflux_worker_filesystem_available_bytes{cluster=\"cluster-a\",filesystem_id=\"fs-1\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",path=\"/\",pod=\"primary\",read_only=\"false\",region=\"idc\",role=\"root\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "2x40"
+      -
+        series: "dataflux_worker_filesystem_available{cluster=\"cluster-a\",filesystem_id=\"fs-1\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",path=\"/\",pod=\"primary\",read_only=\"false\",region=\"idc\",role=\"root\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+    promql_expr_test:
+      -
+        expr: |-
+          max by(namespace,worker_id,region,worker_url,ip_address,filesystem_id) (
+          ((((1 - dataflux_worker_filesystem_available_bytes{namespace="dataflux",job="dataflux-metrics",read_only!="true",role="root"} / dataflux_worker_filesystem_capacity_bytes{namespace="dataflux",job="dataflux-metrics",read_only!="true",role="root"}) and (dataflux_worker_filesystem_capacity_bytes{namespace="dataflux",job="dataflux-metrics",read_only!="true",role="root"} > 0) and (dataflux_worker_filesystem_available{namespace="dataflux",job="dataflux-metrics",read_only!="true",role="root"} == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          ((((dataflux_worker_connected{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="worker"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_protocol_supported{namespace="dataflux",job="dataflux-metrics"} == 1))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_sample_state{namespace="dataflux",job="dataflux-metrics",state="fresh"} == 1))) > 0.95
+          )
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{filesystem_id=\"fs-1\",ip_address=\"10.0.0.1\",namespace=\"dataflux\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+            value: 0.98
+  -
+    name: "remote挂载盘满不告警仅看系统盘"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"worker\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"worker\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0+15x40"
+      -
+        series: "dataflux_worker_connected{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+      -
+        series: "dataflux_worker_resource_protocol_supported{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+      -
+        series: "dataflux_worker_resource_sample_state{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",state=\"fresh\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+      -
+        series: "dataflux_worker_filesystem_capacity_bytes{cluster=\"cluster-a\",filesystem_id=\"fs-2\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",path=\"/data/remote\",pod=\"primary\",read_only=\"false\",region=\"idc\",role=\"remote\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "100x40"
+      -
+        series: "dataflux_worker_filesystem_available_bytes{cluster=\"cluster-a\",filesystem_id=\"fs-2\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",path=\"/data/remote\",pod=\"primary\",read_only=\"false\",region=\"idc\",role=\"remote\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "0x40"
+      -
+        series: "dataflux_worker_filesystem_available{cluster=\"cluster-a\",filesystem_id=\"fs-2\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",path=\"/data/remote\",pod=\"primary\",read_only=\"false\",region=\"idc\",role=\"remote\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+    promql_expr_test:
+      -
+        expr: |-
+          max by(namespace,worker_id,region,worker_url,ip_address,filesystem_id) (
+          ((((1 - dataflux_worker_filesystem_available_bytes{namespace="dataflux",job="dataflux-metrics",read_only!="true",role="root"} / dataflux_worker_filesystem_capacity_bytes{namespace="dataflux",job="dataflux-metrics",read_only!="true",role="root"}) and (dataflux_worker_filesystem_capacity_bytes{namespace="dataflux",job="dataflux-metrics",read_only!="true",role="root"} > 0) and (dataflux_worker_filesystem_available{namespace="dataflux",job="dataflux-metrics",read_only!="true",role="root"} == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          ((((dataflux_worker_connected{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="worker"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_protocol_supported{namespace="dataflux",job="dataflux-metrics"} == 1))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_sample_state{namespace="dataflux",job="dataflux-metrics",state="fresh"} == 1))) > 0.95
+          )
+        eval_time: "10m"
+        exp_samples: []
+  -
+    name: "CPU与主机负载过载"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"worker\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"worker\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0+15x40"
+      -
+        series: "dataflux_worker_connected{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+      -
+        series: "dataflux_worker_resource_protocol_supported{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+      -
+        series: "dataflux_worker_resource_sample_state{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",state=\"fresh\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+      -
+        series: "dataflux_worker_resource_domain_state{cluster=\"cluster-a\",domain=\"cpu\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",state=\"available\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+      -
+        series: "dataflux_worker_cpu_utilization_ratio{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "0.95x40"
+      -
+        series: "dataflux_worker_cpu_capacity_cores{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "2x40"
+      -
+        series: "dataflux_worker_host_load1{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "5x40"
+    promql_expr_test:
+      -
+        expr: |-
+          max by(namespace,worker_id,region,worker_url,ip_address) (
+          (((dataflux_worker_cpu_utilization_ratio{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance,worker_id,region)
+          ((((dataflux_worker_connected{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="worker"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_protocol_supported{namespace="dataflux",job="dataflux-metrics"} == 1))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_sample_state{namespace="dataflux",job="dataflux-metrics",state="fresh"} == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_domain_state{namespace="dataflux",job="dataflux-metrics",domain="cpu",state="available"} == 1)) > 0.9
+          )
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{ip_address=\"10.0.0.1\",namespace=\"dataflux\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+            value: 0.95
+      -
+        expr: |-
+          max by(namespace,worker_id,region,worker_url,ip_address) (
+          (((((dataflux_worker_host_load1{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance,worker_id,region)
+          ((((dataflux_worker_connected{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="worker"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_protocol_supported{namespace="dataflux",job="dataflux-metrics"} == 1))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_sample_state{namespace="dataflux",job="dataflux-metrics",state="fresh"} == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_domain_state{namespace="dataflux",job="dataflux-metrics",domain="cpu",state="available"} == 1)) / (((dataflux_worker_cpu_capacity_cores{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance,worker_id,region)
+          ((((dataflux_worker_connected{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="worker"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_protocol_supported{namespace="dataflux",job="dataflux-metrics"} == 1))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_sample_state{namespace="dataflux",job="dataflux-metrics",state="fresh"} == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_domain_state{namespace="dataflux",job="dataflux-metrics",domain="cpu",state="available"} == 1))) and ((((dataflux_worker_cpu_capacity_cores{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance,worker_id,region)
+          ((((dataflux_worker_connected{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="worker"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_protocol_supported{namespace="dataflux",job="dataflux-metrics"} == 1))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_sample_state{namespace="dataflux",job="dataflux-metrics",state="fresh"} == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_domain_state{namespace="dataflux",job="dataflux-metrics",domain="cpu",state="available"} == 1)) > 0)) > 2
+          )
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{ip_address=\"10.0.0.1\",namespace=\"dataflux\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+            value: 2.5
+  -
+    name: "CPU资源域不可用不评估单项告警"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"worker\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"worker\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0+15x40"
+      -
+        series: "dataflux_worker_connected{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+      -
+        series: "dataflux_worker_resource_protocol_supported{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+      -
+        series: "dataflux_worker_resource_sample_state{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",state=\"fresh\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+      -
+        series: "dataflux_worker_cpu_utilization_ratio{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "0.95x40"
+    promql_expr_test:
+      -
+        expr: |-
+          max by(namespace,worker_id,region,worker_url,ip_address) (
+          (((dataflux_worker_cpu_utilization_ratio{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance,worker_id,region)
+          ((((dataflux_worker_connected{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="worker"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_protocol_supported{namespace="dataflux",job="dataflux-metrics"} == 1))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_sample_state{namespace="dataflux",job="dataflux-metrics",state="fresh"} == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_domain_state{namespace="dataflux",job="dataflux-metrics",domain="cpu",state="available"} == 1)) > 0.9
+          )
+        eval_time: "10m"
+        exp_samples: []
+  -
+    name: "核数未知不评估主机负载"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_collector_enabled{cluster=\"cluster-a\",collector=\"worker\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"cluster-a\",collector=\"worker\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0+15x40"
+      -
+        series: "dataflux_worker_connected{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+      -
+        series: "dataflux_worker_resource_protocol_supported{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+      -
+        series: "dataflux_worker_resource_sample_state{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",state=\"fresh\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+      -
+        series: "dataflux_worker_resource_domain_state{cluster=\"cluster-a\",domain=\"cpu\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",state=\"available\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "1x40"
+      -
+        series: "dataflux_worker_host_load1{cluster=\"cluster-a\",instance=\"primary:9091\",ip_address=\"10.0.0.1\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\",region=\"idc\",worker_id=\"worker-1\",worker_url=\"https://dataflux.example/#/workers/worker-1\"}"
+        values: "100x40"
+    promql_expr_test:
+      -
+        expr: |-
+          max by(namespace,worker_id,region,worker_url,ip_address) (
+          (((((dataflux_worker_host_load1{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance,worker_id,region)
+          ((((dataflux_worker_connected{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="worker"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_protocol_supported{namespace="dataflux",job="dataflux-metrics"} == 1))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_sample_state{namespace="dataflux",job="dataflux-metrics",state="fresh"} == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_domain_state{namespace="dataflux",job="dataflux-metrics",domain="cpu",state="available"} == 1)) / (((dataflux_worker_cpu_capacity_cores{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance,worker_id,region)
+          ((((dataflux_worker_connected{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="worker"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_protocol_supported{namespace="dataflux",job="dataflux-metrics"} == 1))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_sample_state{namespace="dataflux",job="dataflux-metrics",state="fresh"} == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_domain_state{namespace="dataflux",job="dataflux-metrics",domain="cpu",state="available"} == 1))) and ((((dataflux_worker_cpu_capacity_cores{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance,worker_id,region)
+          ((((dataflux_worker_connected{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (((dataflux_metrics_collector_enabled{namespace="dataflux",job="dataflux-metrics",collector="worker"} == 1)
+          and on(namespace,job,instance,collector)
+          ((dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} > 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} >= 0) and (time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",collector="worker"} <= 30)))
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_protocol_supported{namespace="dataflux",job="dataflux-metrics"} == 1))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_sample_state{namespace="dataflux",job="dataflux-metrics",state="fresh"} == 1)))
+          and on(namespace,job,instance,worker_id,region)
+          (dataflux_worker_resource_domain_state{namespace="dataflux",job="dataflux-metrics",domain="cpu",state="available"} == 1)) > 0)) > 2
+          )
+        eval_time: "10m"
+        exp_samples: []
+  -
+    name: "没有请求不触发错误率"
+    interval: "15s"
+    input_series: []
+    promql_expr_test:
+      -
+        expr: |-
+          (sum by(namespace,route) (
+          increase(dataflux_http_requests_total{namespace="dataflux",job="dataflux-metrics",request_kind="api",status_code=~"5[0-9][0-9]|aborted"}[5m])
+          ) / sum by(namespace,route) (
+          increase(dataflux_http_requests_total{namespace="dataflux",job="dataflux-metrics",request_kind="api"}[5m])
+          ) > 0.05) and (sum by(namespace,route) (
+          increase(dataflux_http_requests_total{namespace="dataflux",job="dataflux-metrics",request_kind="api"}[5m])
+          ) >= 20) and (sum by(namespace,route) (
+          increase(dataflux_http_requests_total{namespace="dataflux",job="dataflux-metrics",request_kind="api",status_code=~"5[0-9][0-9]|aborted"}[5m])
+          ) >= 5)
+        eval_time: "10m"
+        exp_samples: []
+      -
+        expr: |-
+          (histogram_quantile(0.95, sum by(namespace,route,le) (
+          rate(dataflux_http_request_duration_seconds_bucket{namespace="dataflux",job="dataflux-metrics",request_kind="api"}[5m])
+          )) > 1) and (sum by(namespace,route) (
+          increase(dataflux_http_request_duration_seconds_count{namespace="dataflux",job="dataflux-metrics",request_kind="api"}[5m])
+          ) >= 20)
+        eval_time: "10m"
+        exp_samples: []
+  -
+    name: "高频超长Postgres操作触发"
+    interval: "15s"
+    input_series:
+      -
+        series: "dataflux_database_operation_duration_seconds_bucket{cluster=\"cluster-a\",database=\"postgres\",instance=\"primary:9091\",job=\"dataflux-metrics\",le=\"+Inf\",namespace=\"dataflux\",operation=\"select\",pod=\"primary\",pool=\"business\"}"
+        values: "0+1x40"
+      -
+        series: "dataflux_database_operation_duration_seconds_bucket{cluster=\"cluster-a\",database=\"postgres\",instance=\"primary:9091\",job=\"dataflux-metrics\",le=\"30\",namespace=\"dataflux\",operation=\"select\",pod=\"primary\",pool=\"business\"}"
+        values: "0x40"
+    promql_expr_test:
+      -
+        expr: |-
+          round(increase(((sum by(namespace,pod,database,pool,operation) (
+          dataflux_database_operation_duration_seconds_bucket{namespace="dataflux",job="dataflux-metrics",database="postgres",operation!~"acquire|connect|prepare",le="+Inf"}
+          )
+          -
+          sum by(namespace,pod,database,pool,operation) (
+          dataflux_database_operation_duration_seconds_bucket{namespace="dataflux",job="dataflux-metrics",database="postgres",operation!~"acquire|connect|prepare",le="30"}
+          )))[10m:15s])) > 0
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{database=\"postgres\",namespace=\"dataflux\",operation=\"select\",pod=\"primary\",pool=\"business\"}"
+            value: 40
+  -
+    name: "单次超长Postgres操作也触发"
+    interval: "15s"
+    input_series:
+      -
+        series: "dataflux_database_operation_duration_seconds_bucket{cluster=\"cluster-a\",database=\"postgres\",instance=\"primary:9091\",job=\"dataflux-metrics\",le=\"+Inf\",namespace=\"dataflux\",operation=\"select\",pod=\"primary\",pool=\"business\"}"
+        values: "0x20 1x20"
+      -
+        series: "dataflux_database_operation_duration_seconds_bucket{cluster=\"cluster-a\",database=\"postgres\",instance=\"primary:9091\",job=\"dataflux-metrics\",le=\"30\",namespace=\"dataflux\",operation=\"select\",pod=\"primary\",pool=\"business\"}"
+        values: "0x40"
+    promql_expr_test:
+      -
+        expr: |-
+          round(increase(((sum by(namespace,pod,database,pool,operation) (
+          dataflux_database_operation_duration_seconds_bucket{namespace="dataflux",job="dataflux-metrics",database="postgres",operation!~"acquire|connect|prepare",le="+Inf"}
+          )
+          -
+          sum by(namespace,pod,database,pool,operation) (
+          dataflux_database_operation_duration_seconds_bucket{namespace="dataflux",job="dataflux-metrics",database="postgres",operation!~"acquire|connect|prepare",le="30"}
+          )))[10m:15s])) > 0
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{database=\"postgres\",namespace=\"dataflux\",operation=\"select\",pod=\"primary\",pool=\"business\"}"
+            value: 1
+  -
+    name: "未超过30秒的Postgres操作不触发"
+    interval: "15s"
+    input_series:
+      -
+        series: "dataflux_database_operation_duration_seconds_bucket{cluster=\"cluster-a\",database=\"postgres\",instance=\"primary:9091\",job=\"dataflux-metrics\",le=\"+Inf\",namespace=\"dataflux\",operation=\"select\",pod=\"primary\",pool=\"business\"}"
+        values: "0+1x40"
+      -
+        series: "dataflux_database_operation_duration_seconds_bucket{cluster=\"cluster-a\",database=\"postgres\",instance=\"primary:9091\",job=\"dataflux-metrics\",le=\"30\",namespace=\"dataflux\",operation=\"select\",pod=\"primary\",pool=\"business\"}"
+        values: "0+1x40"
+    promql_expr_test:
+      -
+        expr: |-
+          round(increase(((sum by(namespace,pod,database,pool,operation) (
+          dataflux_database_operation_duration_seconds_bucket{namespace="dataflux",job="dataflux-metrics",database="postgres",operation!~"acquire|connect|prepare",le="+Inf"}
+          )
+          -
+          sum by(namespace,pod,database,pool,operation) (
+          dataflux_database_operation_duration_seconds_bucket{namespace="dataflux",job="dataflux-metrics",database="postgres",operation!~"acquire|connect|prepare",le="30"}
+          )))[10m:15s])) > 0
+        eval_time: "10m"
+        exp_samples: []
+  -
+    name: "计数器重置后仍触发"
+    interval: "15s"
+    input_series:
+      -
+        series: "dataflux_database_operation_duration_seconds_bucket{cluster=\"cluster-a\",database=\"postgres\",instance=\"primary:9091\",job=\"dataflux-metrics\",le=\"+Inf\",namespace=\"dataflux\",operation=\"select\",pod=\"primary\",pool=\"business\"}"
+        values: "5000 5001x10 0 1x28"
+      -
+        series: "dataflux_database_operation_duration_seconds_bucket{cluster=\"cluster-a\",database=\"postgres\",instance=\"primary:9091\",job=\"dataflux-metrics\",le=\"30\",namespace=\"dataflux\",operation=\"select\",pod=\"primary\",pool=\"business\"}"
+        values: "4000 4000x10 0 0x28"
+    promql_expr_test:
+      -
+        expr: |-
+          round(increase(((sum by(namespace,pod,database,pool,operation) (
+          dataflux_database_operation_duration_seconds_bucket{namespace="dataflux",job="dataflux-metrics",database="postgres",operation!~"acquire|connect|prepare",le="+Inf"}
+          )
+          -
+          sum by(namespace,pod,database,pool,operation) (
+          dataflux_database_operation_duration_seconds_bucket{namespace="dataflux",job="dataflux-metrics",database="postgres",operation!~"acquire|connect|prepare",le="30"}
+          )))[10m:15s])) > 0
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{database=\"postgres\",namespace=\"dataflux\",operation=\"select\",pod=\"primary\",pool=\"business\"}"
+            value: 1
+  -
+    name: "超长with操作同样覆盖"
+    interval: "15s"
+    input_series:
+      -
+        series: "dataflux_database_operation_duration_seconds_bucket{cluster=\"cluster-a\",database=\"postgres\",instance=\"primary:9091\",job=\"dataflux-metrics\",le=\"+Inf\",namespace=\"dataflux\",operation=\"with\",pod=\"primary\",pool=\"inventory\"}"
+        values: "0+1x40"
+      -
+        series: "dataflux_database_operation_duration_seconds_bucket{cluster=\"cluster-a\",database=\"postgres\",instance=\"primary:9091\",job=\"dataflux-metrics\",le=\"30\",namespace=\"dataflux\",operation=\"with\",pod=\"primary\",pool=\"inventory\"}"
+        values: "0x40"
+    promql_expr_test:
+      -
+        expr: |-
+          round(increase(((sum by(namespace,pod,database,pool,operation) (
+          dataflux_database_operation_duration_seconds_bucket{namespace="dataflux",job="dataflux-metrics",database="postgres",operation!~"acquire|connect|prepare",le="+Inf"}
+          )
+          -
+          sum by(namespace,pod,database,pool,operation) (
+          dataflux_database_operation_duration_seconds_bucket{namespace="dataflux",job="dataflux-metrics",database="postgres",operation!~"acquire|connect|prepare",le="30"}
+          )))[10m:15s])) > 0
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{database=\"postgres\",namespace=\"dataflux\",operation=\"with\",pod=\"primary\",pool=\"inventory\"}"
+            value: 40
+  -
+    name: "备用节点依赖完成时间零不误报"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_observation_projection_enabled{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0x40"
+      -
+        series: "dataflux_dependency_check_last_completed_timestamp_seconds{cluster=\"cluster-a\",dependency=\"postgres\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0x40"
+    promql_expr_test:
+      -
+        expr: |-
+          max by(namespace) (
+          ((dataflux_observation_projection_enabled{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1)) unless on(namespace,job,instance) ((dataflux_dependency_check_last_completed_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",dependency="postgres"} > 0) and (time() - dataflux_dependency_check_last_completed_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",dependency="postgres"} >= 0) and (time() - dataflux_dependency_check_last_completed_timestamp_seconds{namespace="dataflux",job="dataflux-metrics",dependency="postgres"} <= 60))
+          )
+        eval_time: "10m"
+        exp_samples: []
+      -
+        expr: |-
+          max by(namespace,dependency) (
+          (((dataflux_dependency_up{namespace="dataflux",job="dataflux-metrics"})
+          and on(namespace,job,instance,dependency)
+          ((dataflux_dependency_check_last_completed_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} > 0) and (time() - dataflux_dependency_check_last_completed_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} >= 0) and (time() - dataflux_dependency_check_last_completed_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} <= 60)))
+          and on(namespace,job,instance)
+          ((dataflux_observation_projection_enabled{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))) == 0
+          )
+        eval_time: "10m"
+        exp_samples: []
+  -
+    name: "隔离事件需要当前归并状态"
+    interval: "15s"
+    input_series:
+      -
+        series: "up{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_observation_projection_enabled{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+      -
+        series: "dataflux_observation_projection_last_success_timestamp_seconds{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "0+15x40"
+      -
+        series: "dataflux_observation_events_quarantined{cluster=\"cluster-a\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+    promql_expr_test:
+      -
+        expr: |-
+          max by(namespace) (
+          (dataflux_observation_events_quarantined{namespace="dataflux",job="dataflux-metrics"} > 0)
+          and on(namespace,job,instance)
+          (((dataflux_observation_projection_enabled{namespace="dataflux",job="dataflux-metrics"} == 1)
+          and on(namespace,job,instance)
+          (max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          ) == 1))
+          and on(namespace,job,instance)
+          ((dataflux_observation_projection_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} > 0) and (time() - dataflux_observation_projection_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} >= 0) and (time() - dataflux_observation_projection_last_success_timestamp_seconds{namespace="dataflux",job="dataflux-metrics"} <= 60)))
+          )
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{namespace=\"dataflux\"}"
+            value: 1
+  -
+    name: "主备正常两个Running一个available不能报冗余不足"
+    interval: "15s"
+    input_series:
+      -
+        series: "kube_deployment_spec_replicas{cluster=\"cluster-a\",deployment=\"dataflux-server\",namespace=\"dataflux\",service=\"kube-state-metrics\"}"
+        values: "2x40"
+      -
+        series: "kube_deployment_status_replicas_available{cluster=\"cluster-a\",deployment=\"dataflux-server\",namespace=\"dataflux\",service=\"kube-state-metrics\"}"
+        values: "1x40"
+      -
+        series: "kube_replicaset_owner{cluster=\"cluster-a\",namespace=\"dataflux\",owner_kind=\"Deployment\",owner_name=\"dataflux-server\",replicaset=\"replicaset-1\",service=\"kube-state-metrics\"}"
+        values: "1x40"
+      -
+        series: "kube_pod_owner{cluster=\"cluster-a\",namespace=\"dataflux\",owner_kind=\"ReplicaSet\",owner_name=\"replicaset-1\",pod=\"primary\",service=\"kube-state-metrics\"}"
+        values: "1x40"
+      -
+        series: "kube_pod_container_status_running{cluster=\"cluster-a\",container=\"dataflux-server\",namespace=\"dataflux\",pod=\"primary\",service=\"kube-state-metrics\"}"
+        values: "1x40"
+      -
+        series: "kube_pod_owner{cluster=\"cluster-a\",namespace=\"dataflux\",owner_kind=\"ReplicaSet\",owner_name=\"replicaset-1\",pod=\"standby\",service=\"kube-state-metrics\"}"
+        values: "1x40"
+      -
+        series: "kube_pod_container_status_running{cluster=\"cluster-a\",container=\"dataflux-server\",namespace=\"dataflux\",pod=\"standby\",service=\"kube-state-metrics\"}"
+        values: "1x40"
+    promql_expr_test:
+      -
+        expr: |-
+          (max by(namespace) (
+          (kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) and (time() - timestamp(kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) >= 0) and (time() - timestamp(kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) <= 90)
+          ) == 0)
+          and on(namespace)
+          (max by(namespace) (
+          (kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) and (time() - timestamp(kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) >= 0) and (time() - timestamp(kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) <= 90)
+          ) > 0)
+        eval_time: "10m"
+        exp_samples: []
+      -
+        expr: |-
+          (sum by(namespace) (
+          (max by(namespace,pod) (
+          (kube_pod_container_status_running{namespace="dataflux",service="kube-state-metrics",container="dataflux-server"}) and (time() - timestamp(kube_pod_container_status_running{namespace="dataflux",service="kube-state-metrics",container="dataflux-server"}) >= 0) and (time() - timestamp(kube_pod_container_status_running{namespace="dataflux",service="kube-state-metrics",container="dataflux-server"}) <= 90)
+          ))
+          and on(namespace,pod)
+          (max by(namespace,pod) (
+          max by(namespace,pod,owner_name) (
+          (kube_pod_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="ReplicaSet",owner_is_controller!="false"}) and (time() - timestamp(kube_pod_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="ReplicaSet",owner_is_controller!="false"}) >= 0) and (time() - timestamp(kube_pod_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="ReplicaSet",owner_is_controller!="false"}) <= 90)
+          )
+          * on(namespace,owner_name) group_left()
+          label_replace(max by(namespace,replicaset) (
+          (kube_replicaset_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="Deployment",owner_name="dataflux-server",owner_is_controller!="false"}) and (time() - timestamp(kube_replicaset_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="Deployment",owner_name="dataflux-server",owner_is_controller!="false"}) >= 0) and (time() - timestamp(kube_replicaset_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="Deployment",owner_name="dataflux-server",owner_is_controller!="false"}) <= 90)
+          ), "owner_name", "$1", "replicaset", "(.*)")
+          ))
+          ) > 0)
+          and on(namespace)
+          (sum by(namespace) (
+          (max by(namespace,pod) (
+          (kube_pod_container_status_running{namespace="dataflux",service="kube-state-metrics",container="dataflux-server"}) and (time() - timestamp(kube_pod_container_status_running{namespace="dataflux",service="kube-state-metrics",container="dataflux-server"}) >= 0) and (time() - timestamp(kube_pod_container_status_running{namespace="dataflux",service="kube-state-metrics",container="dataflux-server"}) <= 90)
+          ))
+          and on(namespace,pod)
+          (max by(namespace,pod) (
+          max by(namespace,pod,owner_name) (
+          (kube_pod_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="ReplicaSet",owner_is_controller!="false"}) and (time() - timestamp(kube_pod_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="ReplicaSet",owner_is_controller!="false"}) >= 0) and (time() - timestamp(kube_pod_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="ReplicaSet",owner_is_controller!="false"}) <= 90)
+          )
+          * on(namespace,owner_name) group_left()
+          label_replace(max by(namespace,replicaset) (
+          (kube_replicaset_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="Deployment",owner_name="dataflux-server",owner_is_controller!="false"}) and (time() - timestamp(kube_replicaset_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="Deployment",owner_name="dataflux-server",owner_is_controller!="false"}) >= 0) and (time() - timestamp(kube_replicaset_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="Deployment",owner_name="dataflux-server",owner_is_controller!="false"}) <= 90)
+          ), "owner_name", "$1", "replicaset", "(.*)")
+          ))
+          ) < on(namespace) max by(namespace) (
+          (kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) and (time() - timestamp(kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) >= 0) and (time() - timestamp(kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) <= 90)
+          ))
+        eval_time: "10m"
+        exp_samples: []
+      -
+        expr: |-
+          max by(namespace) (
+          (kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) and (time() - timestamp(kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) >= 0) and (time() - timestamp(kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) <= 90)
+          ) > 1
+        eval_time: "10m"
+        exp_samples: []
+  -
+    name: "带owner_is_controller标签的KSM版本排除非controller所属"
+    interval: "15s"
+    input_series:
+      -
+        series: "kube_deployment_spec_replicas{cluster=\"cluster-a\",deployment=\"dataflux-server\",namespace=\"dataflux\",service=\"kube-state-metrics\"}"
+        values: "2x40"
+      -
+        series: "kube_replicaset_owner{cluster=\"cluster-a\",namespace=\"dataflux\",owner_is_controller=\"true\",owner_kind=\"Deployment\",owner_name=\"dataflux-server\",replicaset=\"replicaset-1\",service=\"kube-state-metrics\"}"
+        values: "1x40"
+      -
+        series: "kube_pod_owner{cluster=\"cluster-a\",namespace=\"dataflux\",owner_is_controller=\"true\",owner_kind=\"ReplicaSet\",owner_name=\"replicaset-1\",pod=\"primary\",service=\"kube-state-metrics\"}"
+        values: "1x40"
+      -
+        series: "kube_pod_owner{cluster=\"cluster-a\",namespace=\"dataflux\",owner_is_controller=\"false\",owner_kind=\"ReplicaSet\",owner_name=\"replicaset-1\",pod=\"standby\",service=\"kube-state-metrics\"}"
+        values: "1x40"
+      -
+        series: "kube_pod_container_status_running{cluster=\"cluster-a\",container=\"dataflux-server\",namespace=\"dataflux\",pod=\"primary\",service=\"kube-state-metrics\"}"
+        values: "1x40"
+      -
+        series: "kube_pod_container_status_running{cluster=\"cluster-a\",container=\"dataflux-server\",namespace=\"dataflux\",pod=\"standby\",service=\"kube-state-metrics\"}"
+        values: "1x40"
+    promql_expr_test:
+      -
+        expr: |-
+          (sum by(namespace) (
+          (max by(namespace,pod) (
+          (kube_pod_container_status_running{namespace="dataflux",service="kube-state-metrics",container="dataflux-server"}) and (time() - timestamp(kube_pod_container_status_running{namespace="dataflux",service="kube-state-metrics",container="dataflux-server"}) >= 0) and (time() - timestamp(kube_pod_container_status_running{namespace="dataflux",service="kube-state-metrics",container="dataflux-server"}) <= 90)
+          ))
+          and on(namespace,pod)
+          (max by(namespace,pod) (
+          max by(namespace,pod,owner_name) (
+          (kube_pod_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="ReplicaSet",owner_is_controller!="false"}) and (time() - timestamp(kube_pod_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="ReplicaSet",owner_is_controller!="false"}) >= 0) and (time() - timestamp(kube_pod_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="ReplicaSet",owner_is_controller!="false"}) <= 90)
+          )
+          * on(namespace,owner_name) group_left()
+          label_replace(max by(namespace,replicaset) (
+          (kube_replicaset_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="Deployment",owner_name="dataflux-server",owner_is_controller!="false"}) and (time() - timestamp(kube_replicaset_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="Deployment",owner_name="dataflux-server",owner_is_controller!="false"}) >= 0) and (time() - timestamp(kube_replicaset_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="Deployment",owner_name="dataflux-server",owner_is_controller!="false"}) <= 90)
+          ), "owner_name", "$1", "replicaset", "(.*)")
+          ))
+          ) > 0)
+          and on(namespace)
+          (sum by(namespace) (
+          (max by(namespace,pod) (
+          (kube_pod_container_status_running{namespace="dataflux",service="kube-state-metrics",container="dataflux-server"}) and (time() - timestamp(kube_pod_container_status_running{namespace="dataflux",service="kube-state-metrics",container="dataflux-server"}) >= 0) and (time() - timestamp(kube_pod_container_status_running{namespace="dataflux",service="kube-state-metrics",container="dataflux-server"}) <= 90)
+          ))
+          and on(namespace,pod)
+          (max by(namespace,pod) (
+          max by(namespace,pod,owner_name) (
+          (kube_pod_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="ReplicaSet",owner_is_controller!="false"}) and (time() - timestamp(kube_pod_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="ReplicaSet",owner_is_controller!="false"}) >= 0) and (time() - timestamp(kube_pod_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="ReplicaSet",owner_is_controller!="false"}) <= 90)
+          )
+          * on(namespace,owner_name) group_left()
+          label_replace(max by(namespace,replicaset) (
+          (kube_replicaset_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="Deployment",owner_name="dataflux-server",owner_is_controller!="false"}) and (time() - timestamp(kube_replicaset_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="Deployment",owner_name="dataflux-server",owner_is_controller!="false"}) >= 0) and (time() - timestamp(kube_replicaset_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="Deployment",owner_name="dataflux-server",owner_is_controller!="false"}) <= 90)
+          ), "owner_name", "$1", "replicaset", "(.*)")
+          ))
+          ) < on(namespace) max by(namespace) (
+          (kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) and (time() - timestamp(kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) >= 0) and (time() - timestamp(kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) <= 90)
+          ))
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{namespace=\"dataflux\"}"
+            value: 1
+  -
+    name: "KSM缺失不伪造业务服务中断"
+    interval: "15s"
+    input_series: []
+    promql_expr_test:
+      -
+        expr: |-
+          (max by(namespace) (
+          (kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) and (time() - timestamp(kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) >= 0) and (time() - timestamp(kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) <= 90)
+          ) == 0)
+          and on(namespace)
+          (max by(namespace) (
+          (kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) and (time() - timestamp(kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) >= 0) and (time() - timestamp(kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) <= 90)
+          ) > 0)
+        eval_time: "10m"
+        exp_samples: []
+      -
+        expr: |-
+          (label_replace(vector(1), "namespace", "dataflux", "", "") unless on(namespace) max by(namespace) (
+          (kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) and (time() - timestamp(kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) >= 0) and (time() - timestamp(kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) <= 90)
+          )) or (label_replace(vector(1), "namespace", "dataflux", "", "") unless on(namespace) max by(namespace) (
+          (kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) and (time() - timestamp(kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) >= 0) and (time() - timestamp(kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) <= 90)
+          ))
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{namespace=\"dataflux\"}"
+            value: 1
+  -
+    name: "序列携带任意cluster标签值均不影响评估"
+    interval: "15s"
+    input_series:
+      -
+        series: "kube_deployment_spec_replicas{cluster=\"cluster-b\",deployment=\"dataflux-server\",namespace=\"dataflux\",service=\"kube-state-metrics\"}"
+        values: "2x40"
+      -
+        series: "kube_deployment_status_replicas_available{cluster=\"cluster-b\",deployment=\"dataflux-server\",namespace=\"dataflux\",service=\"kube-state-metrics\"}"
+        values: "1x40"
+      -
+        series: "kube_replicaset_owner{cluster=\"cluster-b\",namespace=\"dataflux\",owner_kind=\"Deployment\",owner_name=\"dataflux-server\",replicaset=\"replicaset-1\",service=\"kube-state-metrics\"}"
+        values: "1x40"
+      -
+        series: "kube_pod_owner{cluster=\"cluster-b\",namespace=\"dataflux\",owner_kind=\"ReplicaSet\",owner_name=\"replicaset-1\",pod=\"primary\",service=\"kube-state-metrics\"}"
+        values: "1x40"
+      -
+        series: "kube_pod_container_status_running{cluster=\"cluster-b\",container=\"dataflux-server\",namespace=\"dataflux\",pod=\"primary\",service=\"kube-state-metrics\"}"
+        values: "1x40"
+      -
+        series: "kube_pod_owner{cluster=\"cluster-b\",namespace=\"dataflux\",owner_kind=\"ReplicaSet\",owner_name=\"replicaset-1\",pod=\"standby\",service=\"kube-state-metrics\"}"
+        values: "1x40"
+      -
+        series: "kube_pod_container_status_running{cluster=\"cluster-b\",container=\"dataflux-server\",namespace=\"dataflux\",pod=\"standby\",service=\"kube-state-metrics\"}"
+        values: "1x40"
+      -
+        series: "up{cluster=\"cluster-b\",instance=\"primary:9091\",job=\"dataflux-metrics\",namespace=\"dataflux\",pod=\"primary\"}"
+        values: "1x40"
+    promql_expr_test:
+      -
+        expr: |-
+          (max by(namespace) (
+          (kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) and (time() - timestamp(kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) >= 0) and (time() - timestamp(kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) <= 90)
+          ) == 0)
+          and on(namespace)
+          (max by(namespace) (
+          (kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) and (time() - timestamp(kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) >= 0) and (time() - timestamp(kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) <= 90)
+          ) > 0)
+        eval_time: "10m"
+        exp_samples: []
+      -
+        expr: |-
+          (sum by(namespace) (
+          (max by(namespace,pod) (
+          (kube_pod_container_status_running{namespace="dataflux",service="kube-state-metrics",container="dataflux-server"}) and (time() - timestamp(kube_pod_container_status_running{namespace="dataflux",service="kube-state-metrics",container="dataflux-server"}) >= 0) and (time() - timestamp(kube_pod_container_status_running{namespace="dataflux",service="kube-state-metrics",container="dataflux-server"}) <= 90)
+          ))
+          and on(namespace,pod)
+          (max by(namespace,pod) (
+          max by(namespace,pod,owner_name) (
+          (kube_pod_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="ReplicaSet",owner_is_controller!="false"}) and (time() - timestamp(kube_pod_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="ReplicaSet",owner_is_controller!="false"}) >= 0) and (time() - timestamp(kube_pod_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="ReplicaSet",owner_is_controller!="false"}) <= 90)
+          )
+          * on(namespace,owner_name) group_left()
+          label_replace(max by(namespace,replicaset) (
+          (kube_replicaset_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="Deployment",owner_name="dataflux-server",owner_is_controller!="false"}) and (time() - timestamp(kube_replicaset_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="Deployment",owner_name="dataflux-server",owner_is_controller!="false"}) >= 0) and (time() - timestamp(kube_replicaset_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="Deployment",owner_name="dataflux-server",owner_is_controller!="false"}) <= 90)
+          ), "owner_name", "$1", "replicaset", "(.*)")
+          ))
+          ) > 0)
+          and on(namespace)
+          (sum by(namespace) (
+          (max by(namespace,pod) (
+          (kube_pod_container_status_running{namespace="dataflux",service="kube-state-metrics",container="dataflux-server"}) and (time() - timestamp(kube_pod_container_status_running{namespace="dataflux",service="kube-state-metrics",container="dataflux-server"}) >= 0) and (time() - timestamp(kube_pod_container_status_running{namespace="dataflux",service="kube-state-metrics",container="dataflux-server"}) <= 90)
+          ))
+          and on(namespace,pod)
+          (max by(namespace,pod) (
+          max by(namespace,pod,owner_name) (
+          (kube_pod_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="ReplicaSet",owner_is_controller!="false"}) and (time() - timestamp(kube_pod_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="ReplicaSet",owner_is_controller!="false"}) >= 0) and (time() - timestamp(kube_pod_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="ReplicaSet",owner_is_controller!="false"}) <= 90)
+          )
+          * on(namespace,owner_name) group_left()
+          label_replace(max by(namespace,replicaset) (
+          (kube_replicaset_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="Deployment",owner_name="dataflux-server",owner_is_controller!="false"}) and (time() - timestamp(kube_replicaset_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="Deployment",owner_name="dataflux-server",owner_is_controller!="false"}) >= 0) and (time() - timestamp(kube_replicaset_owner{namespace="dataflux",service="kube-state-metrics",owner_kind="Deployment",owner_name="dataflux-server",owner_is_controller!="false"}) <= 90)
+          ), "owner_name", "$1", "replicaset", "(.*)")
+          ))
+          ) < on(namespace) max by(namespace) (
+          (kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) and (time() - timestamp(kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) >= 0) and (time() - timestamp(kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) <= 90)
+          ))
+        eval_time: "10m"
+        exp_samples: []
+      -
+        expr: |-
+          label_replace(vector(1), "namespace", "dataflux", "", "")
+          unless on(namespace)
+          (max by(namespace) (
+          max by(namespace,job,instance) (
+          (up{namespace="dataflux",job="dataflux-metrics"}) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) >= 0) and (time() - timestamp(up{namespace="dataflux",job="dataflux-metrics"}) <= 60)
+          )
+          ) == 1)
+        eval_time: "10m"
+        exp_samples: []
+  -
+    name: "已知零可用副本"
+    interval: "15s"
+    input_series:
+      -
+        series: "kube_deployment_spec_replicas{cluster=\"cluster-a\",deployment=\"dataflux-server\",namespace=\"dataflux\",service=\"kube-state-metrics\"}"
+        values: "2x40"
+      -
+        series: "kube_deployment_status_replicas_available{cluster=\"cluster-a\",deployment=\"dataflux-server\",namespace=\"dataflux\",service=\"kube-state-metrics\"}"
+        values: "0x40"
+    promql_expr_test:
+      -
+        expr: |-
+          (max by(namespace) (
+          (kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) and (time() - timestamp(kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) >= 0) and (time() - timestamp(kube_deployment_status_replicas_available{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) <= 90)
+          ) == 0)
+          and on(namespace)
+          (max by(namespace) (
+          (kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) and (time() - timestamp(kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) >= 0) and (time() - timestamp(kube_deployment_spec_replicas{namespace="dataflux",service="kube-state-metrics",deployment="dataflux-server"}) <= 90)
+          ) > 0)
+        eval_time: "10m"
+        exp_samples:
+          -
+            labels: "{namespace=\"dataflux\"}"
+            value: 0
+  -
+    name: "告警持续时间和静态身份"
+    interval: "15s"
+    input_series: []
+    alert_rule_test:
+      -
+        eval_time: "1m"
+        alertname: "DataFluxMetricsUnavailableWarning"
+        exp_alerts: []
+      -
+        eval_time: "2m"
+        alertname: "DataFluxMetricsUnavailableWarning"
+        exp_alerts:
+          -
+            exp_labels:
+              namespace: "dataflux"
+              severity: "warning"
+              category: "availability"
+            exp_annotations:
+              summary: "指标抓取全部中断"
+              description: "目标全部up=0与全部消失使用同一namespace身份，环境由obs事件所属数据源区分；主备指标均可抓取，不用它证明业务主节点就绪。"
+              notification_mode: "state_valid_recovery_required"

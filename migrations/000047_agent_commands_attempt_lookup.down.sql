@@ -1,0 +1,1 @@
+DROP INDEX CONCURRENTLY agent_commands_attempt_idx;

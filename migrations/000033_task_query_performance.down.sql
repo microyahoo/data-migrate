@@ -1,0 +1,10 @@
+DROP INDEX IF EXISTS shards_task_latest_error_idx;
+DROP INDEX IF EXISTS shards_task_status_idx;
+DROP INDEX IF EXISTS tasks_public_created_id_idx;
+CREATE INDEX IF NOT EXISTS tasks_public_created_at_idx ON tasks (created_at DESC) WHERE is_public;
+DROP INDEX IF EXISTS tasks_owner_created_id_idx;
+DROP INDEX IF EXISTS tasks_type_created_id_idx;
+DROP INDEX IF EXISTS tasks_created_id_idx;
+DROP TRIGGER IF EXISTS tasks_filter_paths_count ON tasks;
+DROP FUNCTION IF EXISTS dataflux_set_filter_paths_count();
+ALTER TABLE tasks DROP COLUMN filter_paths_count;

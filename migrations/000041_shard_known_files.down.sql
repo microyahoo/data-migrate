@@ -1,0 +1,1 @@
+ALTER TABLE shards DROP COLUMN IF EXISTS known_files;

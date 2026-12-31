@@ -1,0 +1,10 @@
+BEGIN;
+
+ALTER TABLE remotes ADD COLUMN IF NOT EXISTS sync JSONB;
+ALTER TABLE tasks ADD COLUMN IF NOT EXISTS progress_pct INT NOT NULL DEFAULT 0;
+ALTER TABLE tasks ADD COLUMN IF NOT EXISTS progress_epoch BIGINT NOT NULL DEFAULT 0;
+
+UPDATE tasks SET progress_pct = 100
+WHERE status = 'completed' AND progress_pct = 0;
+
+COMMIT;

@@ -1,0 +1,7 @@
+BEGIN;
+
+ALTER TABLE tasks DROP COLUMN IF EXISTS progress_epoch;
+ALTER TABLE tasks DROP COLUMN IF EXISTS progress_pct;
+ALTER TABLE remotes DROP COLUMN IF EXISTS sync;
+
+COMMIT;

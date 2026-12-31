@@ -1,0 +1,22 @@
+[Unit]
+Description=DataFlux Worker rclone daemon
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+UMask=0022
+Environment=TZ=Asia/Shanghai
+EnvironmentFile=/etc/dataflux/rcd.env
+ExecStart=/usr/local/lib/dataflux-agent/rclone rcd
+Restart=always
+RestartSec=5
+KillMode=control-group
+TimeoutStopSec=120
+LimitNOFILE=65536
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

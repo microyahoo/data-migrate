@@ -1,0 +1,5 @@
+BEGIN;
+
+ALTER TABLE shards DROP COLUMN IF EXISTS total_bytes;
+
+COMMIT;

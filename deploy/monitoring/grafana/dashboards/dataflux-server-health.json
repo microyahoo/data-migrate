@@ -1,0 +1,4147 @@
+{
+  "id": null,
+  "uid": "dataflux-server-health",
+  "title": "DataFlux Server Insight",
+  "schemaVersion": 40,
+  "version": 1,
+  "editable": false,
+  "style": "dark",
+  "timezone": "browser",
+  "tags": [
+    "dataflux"
+  ],
+  "refresh": "",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "label": "数据源",
+        "type": "datasource",
+        "hide": 0,
+        "skipUrlSync": false,
+        "current": {},
+        "query": "prometheus",
+        "refresh": 1,
+        "regex": "",
+        "options": [],
+        "multi": false,
+        "includeAll": false,
+        "allowCustomValue": false
+      },
+      {
+        "name": "cluster",
+        "label": "cluster",
+        "type": "query",
+        "hide": 2,
+        "skipUrlSync": true,
+        "current": {},
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": {
+          "query": "label_values(up{job=\"dataflux-metrics\",namespace=\"dataflux\"}, cluster)",
+          "refId": "cluster"
+        },
+        "definition": "label_values(up{job=\"dataflux-metrics\",namespace=\"dataflux\"}, cluster)",
+        "refresh": 2,
+        "sort": 1,
+        "regex": "",
+        "multi": false,
+        "includeAll": false,
+        "allValue": null,
+        "options": [],
+        "allowCustomValue": false
+      },
+      {
+        "name": "namespace",
+        "label": "namespace",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": "dataflux",
+          "value": "dataflux"
+        },
+        "query": "dataflux",
+        "options": [
+          {
+            "text": "dataflux",
+            "value": "dataflux",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "job",
+        "label": "job",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": "dataflux-metrics",
+          "value": "dataflux-metrics"
+        },
+        "query": "dataflux-metrics",
+        "options": [
+          {
+            "text": "dataflux-metrics",
+            "value": "dataflux-metrics",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "region",
+        "label": "region",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": ".*",
+          "value": ".*"
+        },
+        "query": ".*",
+        "options": [
+          {
+            "text": ".*",
+            "value": ".*",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "task_type",
+        "label": "task_type",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": ".*",
+          "value": ".*"
+        },
+        "query": ".*",
+        "options": [
+          {
+            "text": ".*",
+            "value": ".*",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "worker_id",
+        "label": "worker_id",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": ".*",
+          "value": ".*"
+        },
+        "query": ".*",
+        "options": [
+          {
+            "text": ".*",
+            "value": ".*",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "pod",
+        "label": "副本",
+        "type": "query",
+        "hide": 0,
+        "skipUrlSync": false,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": {
+          "query": "label_values(up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"}, pod)",
+          "refId": "pod"
+        },
+        "definition": "label_values(up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"}, pod)",
+        "refresh": 2,
+        "sort": 1,
+        "regex": "",
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "options": [],
+        "allowCustomValue": false
+      },
+      {
+        "name": "ksm_service",
+        "label": "ksm_service",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": "kube-state-metrics",
+          "value": "kube-state-metrics"
+        },
+        "query": "kube-state-metrics",
+        "options": [
+          {
+            "text": "kube-state-metrics",
+            "value": "kube-state-metrics",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "server_deployment",
+        "label": "server_deployment",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": "dataflux-server",
+          "value": "dataflux-server"
+        },
+        "query": "dataflux-server",
+        "options": [
+          {
+            "text": "dataflux-server",
+            "value": "dataflux-server",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "server_container",
+        "label": "server_container",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": "dataflux-server",
+          "value": "dataflux-server"
+        },
+        "query": "dataflux-server",
+        "options": [
+          {
+            "text": "dataflux-server",
+            "value": "dataflux-server",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "agent_statefulset",
+        "label": "agent_statefulset",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": "dataflux-worker-.*",
+          "value": "dataflux-worker-.*"
+        },
+        "query": "dataflux-worker-.*",
+        "options": [
+          {
+            "text": "dataflux-worker-.*",
+            "value": "dataflux-worker-.*",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "agent_daemonset",
+        "label": "agent_daemonset",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": "dataflux-agent",
+          "value": "dataflux-agent"
+        },
+        "query": "dataflux-agent",
+        "options": [
+          {
+            "text": "dataflux-agent",
+            "value": "dataflux-agent",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "selected_execution_id",
+        "label": "selected_execution_id",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "query": "",
+        "options": [
+          {
+            "text": "",
+            "value": "",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "selected_cluster",
+        "label": "selected_cluster",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "query": "",
+        "options": [
+          {
+            "text": "",
+            "value": "",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "selected_worker_id",
+        "label": "selected_worker_id",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "query": "",
+        "options": [
+          {
+            "text": "",
+            "value": "",
+            "selected": true
+          }
+        ]
+      }
+    ]
+  },
+  "links": [
+    {
+      "title": "DataFlux Home",
+      "type": "link",
+      "url": "/d/dataflux-home?var-datasource=${datasource:percentencode}",
+      "keepTime": true,
+      "includeVars": false
+    },
+    {
+      "title": "DataFlux Business Overview & Task Details",
+      "type": "link",
+      "url": "/d/dataflux-overview?${datasource:queryparam}&from=${__from}&to=${__to}",
+      "keepTime": true,
+      "includeVars": false
+    },
+    {
+      "title": "DataFlux Worker Resources",
+      "type": "link",
+      "url": "/d/dataflux-worker-resources?${datasource:queryparam}&from=${__from}&to=${__to}",
+      "keepTime": true,
+      "includeVars": false
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Server 运行",
+      "type": "row",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "description": "",
+      "options": {},
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 1059,
+      "title": "Server 副本数",
+      "type": "gauge",
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 9,
+        "h": 4
+      },
+      "description": "同卡展示整个Server Deployment的运行、期望和可用副本数，不受顶部副本筛选影响。运行数只统计Server主容器；可用数要求Pod持续Ready达到minReadySeconds，不等于Service就绪端点数。各项独立检查KSM样本0–45秒新鲜度；有效零值显示0，缺失或过期显示N/A。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "N/A",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "barShape": "rounded",
+        "barWidthFactor": 0.25,
+        "effects": {
+          "barGlow": true,
+          "centerGlow": true,
+          "gradient": true
+        },
+        "endpointMarker": "glow",
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "segmentCount": 10,
+        "segmentSpacing": 0.15,
+        "shape": "circle",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": false,
+        "sizing": "auto",
+        "sparkline": true,
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(cluster,namespace) (max by(cluster,namespace,pod) ((kube_pod_container_status_running{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",container=\"${server_container}\"} and ((time() - timestamp(kube_pod_container_status_running{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",container=\"${server_container}\"})) >= 0) and ((time() - timestamp(kube_pod_container_status_running{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",container=\"${server_container}\"})) <= 45))) * on(cluster,namespace,pod) max by(cluster,namespace,pod) (max by(cluster,namespace,pod,owner_name) ((kube_pod_owner{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",owner_kind=\"ReplicaSet\"} and ((time() - timestamp(kube_pod_owner{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",owner_kind=\"ReplicaSet\"})) >= 0) and ((time() - timestamp(kube_pod_owner{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",owner_kind=\"ReplicaSet\"})) <= 45))) * on(cluster,namespace,owner_name) group_left label_replace(max by(cluster,namespace,replicaset) ((kube_replicaset_owner{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",owner_kind=\"Deployment\",owner_name=\"${server_deployment}\"} and ((time() - timestamp(kube_replicaset_owner{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",owner_kind=\"Deployment\",owner_name=\"${server_deployment}\"})) >= 0) and ((time() - timestamp(kube_replicaset_owner{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",owner_kind=\"Deployment\",owner_name=\"${server_deployment}\"})) <= 45))), \"owner_name\", \"$1\", \"replicaset\", \"(.*)\")))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "legendFormat": "运行"
+        },
+        {
+          "refId": "B",
+          "expr": "max by(cluster,namespace) ((kube_deployment_spec_replicas{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",deployment=\"${server_deployment}\"} and ((time() - timestamp(kube_deployment_spec_replicas{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",deployment=\"${server_deployment}\"})) >= 0) and ((time() - timestamp(kube_deployment_spec_replicas{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",deployment=\"${server_deployment}\"})) <= 45)))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "legendFormat": "期望"
+        },
+        {
+          "refId": "C",
+          "expr": "max by(cluster,namespace,deployment) ((kube_deployment_status_replicas_available{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",deployment=\"${server_deployment}\"} and ((time() - timestamp(kube_deployment_status_replicas_available{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",deployment=\"${server_deployment}\"})) >= 0) and ((time() - timestamp(kube_deployment_status_replicas_available{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",deployment=\"${server_deployment}\"})) <= 45)))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "legendFormat": "可用"
+        }
+      ]
+    },
+    {
+      "id": 1070,
+      "title": "抓取状态",
+      "type": "gauge",
+      "gridPos": {
+        "x": 9,
+        "y": 1,
+        "w": 5,
+        "h": 4
+      },
+      "description": "采集目标 up · 按 Pod。仅展示顶部副本筛选选中的Server Pod；All展示全部副本，缺失不补零。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "N/A",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "min": 0,
+          "max": 1,
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "barShape": "rounded",
+        "barWidthFactor": 0.25,
+        "effects": {
+          "barGlow": true,
+          "centerGlow": true,
+          "gradient": false
+        },
+        "endpointMarker": "glow",
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "segmentCount": 1,
+        "segmentSpacing": 0.15,
+        "shape": "circle",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": false,
+        "sizing": "auto",
+        "sparkline": true,
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{pod}}"
+        }
+      ]
+    },
+    {
+      "id": 1072,
+      "title": "业务采集器状态",
+      "type": "gauge",
+      "gridPos": {
+        "x": 14,
+        "y": 1,
+        "w": 5,
+        "h": 4
+      },
+      "description": "Collector 启用 · 主节点且配置开启。仅展示顶部副本筛选选中的Server Pod；All展示全部副本，缺失不补零。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "N/A",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "min": 0,
+          "max": 1,
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "barShape": "rounded",
+        "barWidthFactor": 0.25,
+        "effects": {
+          "barGlow": true,
+          "centerGlow": true,
+          "gradient": false
+        },
+        "endpointMarker": "glow",
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "segmentCount": 1,
+        "segmentSpacing": 0.15,
+        "shape": "circle",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": false,
+        "sizing": "auto",
+        "sparkline": true,
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",collector=\"business\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{pod}} / {{collector}}"
+        }
+      ]
+    },
+    {
+      "id": 1073,
+      "title": "业务数据有效性",
+      "type": "gauge",
+      "gridPos": {
+        "x": 19,
+        "y": 1,
+        "w": 5,
+        "h": 4
+      },
+      "description": "业务观测 valid · 1 才可用于当前业务判断。仅展示顶部副本筛选选中的Server Pod；All展示全部副本，缺失不补零。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "N/A",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "min": 0,
+          "max": 1,
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "barShape": "rounded",
+        "barWidthFactor": 0.25,
+        "effects": {
+          "barGlow": true,
+          "centerGlow": true,
+          "gradient": false
+        },
+        "endpointMarker": "glow",
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "segmentCount": 1,
+        "segmentSpacing": 0.15,
+        "shape": "circle",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": false,
+        "sizing": "auto",
+        "sparkline": true,
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dataflux_business_observation_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{pod}}"
+        }
+      ]
+    },
+    {
+      "id": 1101,
+      "title": "Server 内存用量",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 8
+      },
+      "description": "Server 内存用量。同图展示各Server进程Go堆内存、常驻内存RSS及主备RSS总和。总内存用量仅汇总当前抓取成功的进程，不将堆内存与RSS重复相加，也不表示容器limit；抓取失败节点不计入，需结合采集目标状态判断是否完整。曲线不堆叠。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "N/A",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "spanNulls": true,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "go_memstats_heap_alloc_bytes{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": false,
+          "range": true,
+          "legendFormat": "堆内存 {{pod}}"
+        },
+        {
+          "refId": "B",
+          "expr": "process_resident_memory_bytes{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": false,
+          "range": true,
+          "legendFormat": "常驻内存 {{pod}}"
+        },
+        {
+          "refId": "C",
+          "expr": "sum(max by(pod,instance) (process_resident_memory_bytes{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"} and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"} == 1)))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": false,
+          "range": true,
+          "legendFormat": "总内存用量"
+        }
+      ]
+    },
+    {
+      "id": 1102,
+      "title": "Goroutines",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "description": "Goroutines。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "N/A",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "spanNulls": true,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "go_goroutines{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": false,
+          "range": true,
+          "legendFormat": "{{pod}}"
+        }
+      ]
+    },
+    {
+      "id": 1103,
+      "title": "Server CPU 使用核数",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "description": "CPU核数 / rate(process_cpu_seconds_total)。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "N/A",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "spanNulls": true,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(process_cpu_seconds_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"}[$__rate_interval])",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": false,
+          "range": true,
+          "legendFormat": "{{pod}}"
+        }
+      ]
+    },
+    {
+      "id": 1104,
+      "title": "任务查询耗时 P95（滚动5m）",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 12,
+        "h": 8
+      },
+      "description": "任务查询耗时 P95（滚动5m）。按 Server Pod 和 API 路径展示最近5分钟任务查询耗时 P95。无请求窗口不计算分位数并保留为空档；结合请求次数面板区分无流量与采集异常。平台抓取将原 endpoint 标签保存为 exported_endpoint。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "N/A",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "spanNulls": true,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by(le,pod,exported_endpoint) (rate(dataflux_task_query_duration_seconds_bucket{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"}[5m])))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": false,
+          "range": true,
+          "legendFormat": "{{pod}} / {{exported_endpoint}}"
+        }
+      ]
+    },
+    {
+      "id": 1117,
+      "title": "任务查询次数（滚动5m）",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 21,
+        "w": 12,
+        "h": 8
+      },
+      "description": "任务查询次数（滚动5m）。各 Server Pod 和 API 路径最近5分钟的请求次数；用于区分无请求窗口与指标采集异常。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "N/A",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "spanNulls": true,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(pod,exported_endpoint) (increase(dataflux_task_query_duration_seconds_count{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"}[5m]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": false,
+          "range": true,
+          "legendFormat": "{{pod}} / {{exported_endpoint}}"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "HTTP 接口",
+      "type": "row",
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 24,
+        "h": 1
+      },
+      "description": "",
+      "options": {},
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 1105,
+          "title": "HTTP QPS",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 30,
+            "w": 12,
+            "h": 8
+          },
+          "description": "HTTP QPS。Server 业务端口每秒结束的 HTTP 请求数，包含认证拒绝、主备拒绝、探针、静态资源和已结束的长连接；不包含9091指标抓取。不是任务完成 TPS。使用滚动5分钟窗口，降低30秒采样及低流量带来的短窗口断点；首次请求前、重启或缺失采样不补零，不连接空白。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "auto",
+                "pointSize": 4
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by(pod) (rate(dataflux_http_requests_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"}[5m]))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}}"
+            }
+          ]
+        },
+        {
+          "id": 1106,
+          "title": "接口 QPS",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 30,
+            "w": 12,
+            "h": 8
+          },
+          "description": "接口 QPS。按方法和路由模板聚合所有 Server 的普通 API 完成速率，包含401/403/503；不含SSE、上传下载、探针和静态资源。使用滚动5分钟窗口，降低30秒采样及低流量带来的短窗口断点；首次请求前、重启或缺失采样不补零，不连接空白。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "auto",
+                "pointSize": 4
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ],
+              "width": 360
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by(method,route) (rate(dataflux_http_requests_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",request_kind=\"api\"}[5m]))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{method}} {{route}}"
+            }
+          ]
+        },
+        {
+          "id": 1107,
+          "title": "HTTP 响应状态",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 38,
+            "w": 12,
+            "h": 8
+          },
+          "description": "HTTP 响应状态。所有 HTTP 请求的状态分布。aborted表示处理函数panic或主动中断，不伪造500响应；hijacked表示没有已记录状态码的连接接管。使用滚动5分钟窗口，降低30秒采样及低流量带来的短窗口断点；首次请求前、重启或缺失采样不补零，不连接空白。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "auto",
+                "pointSize": 4
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ],
+              "width": 360
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by(status_code) (rate(dataflux_http_requests_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"}[5m]))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{status_code}}"
+            }
+          ]
+        },
+        {
+          "id": 1108,
+          "title": "接口服务端失败率",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 38,
+            "w": 12,
+            "h": 8
+          },
+          "description": "接口服务端失败率。5xx响应及异常中断占普通API请求的比例；401/403不算服务端错误。抓取正常且HTTP计数器有有效速率样本时，无普通API请求或无对应错误显示0%；抓取失败、缺少HTTP指标或样本不足仍为N/A，不以补零掩盖采集异常。使用滚动5分钟窗口，降低30秒采样及低流量带来的短窗口断点；首次请求前、重启或缺失采样不补零，不连接空白。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "auto",
+                "pointSize": 4
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "(((((sum by(pod) (rate(dataflux_http_requests_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",request_kind=\"api\",status_code=~\"5..|aborted\"}[5m])) or on(pod) (0 * sum by(pod) (rate(dataflux_http_requests_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",request_kind=\"api\"}[5m])))) / sum by(pod) (rate(dataflux_http_requests_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",request_kind=\"api\"}[5m]))) and on(pod) (sum by(pod) (rate(dataflux_http_requests_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",request_kind=\"api\"}[5m])) > 0)) or on(pod) (0 * sum by(pod) (rate(dataflux_http_requests_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"}[5m])))) and on(pod) (max by(pod) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"}) == 1))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}}"
+            }
+          ]
+        },
+        {
+          "id": 1109,
+          "title": "接口客户端错误率",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 46,
+            "w": 12,
+            "h": 8
+          },
+          "description": "接口客户端错误率。4xx响应占普通API请求的比例，包含认证拒绝和参数错误。抓取正常且HTTP计数器有有效速率样本时，无普通API请求或无对应错误显示0%；抓取失败、缺少HTTP指标或样本不足仍为N/A，不以补零掩盖采集异常。使用滚动5分钟窗口，降低30秒采样及低流量带来的短窗口断点；首次请求前、重启或缺失采样不补零，不连接空白。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "auto",
+                "pointSize": 4
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "(((((sum by(pod) (rate(dataflux_http_requests_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",request_kind=\"api\",status_code=~\"4..\"}[5m])) or on(pod) (0 * sum by(pod) (rate(dataflux_http_requests_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",request_kind=\"api\"}[5m])))) / sum by(pod) (rate(dataflux_http_requests_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",request_kind=\"api\"}[5m]))) and on(pod) (sum by(pod) (rate(dataflux_http_requests_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",request_kind=\"api\"}[5m])) > 0)) or on(pod) (0 * sum by(pod) (rate(dataflux_http_requests_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"}[5m])))) and on(pod) (max by(pod) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"}) == 1))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}}"
+            }
+          ]
+        },
+        {
+          "id": 1110,
+          "title": "接口耗时 P50",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 46,
+            "w": 12,
+            "h": 8
+          },
+          "description": "接口耗时 P50。普通API在滚动窗口内的P50处理耗时，包括认证、主备判断和响应序列化/写入；不含SSE和文件传输，无请求时为N/A。跨Pod先合并桶再计算分位数。使用滚动5分钟窗口，降低30秒采样及低流量带来的短窗口断点；首次请求前、重启或缺失采样不补零，不连接空白。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "auto",
+                "pointSize": 4
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.5, sum by(le,method,route) (rate(dataflux_http_request_duration_seconds_bucket{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",request_kind=\"api\"}[5m])))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{method}} {{route}}"
+            }
+          ]
+        },
+        {
+          "id": 1111,
+          "title": "接口耗时 P95",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 54,
+            "w": 12,
+            "h": 8
+          },
+          "description": "接口耗时 P95。普通API在滚动窗口内的P95处理耗时，包括认证、主备判断和响应序列化/写入；不含SSE和文件传输，无请求时为N/A。跨Pod先合并桶再计算分位数。使用滚动5分钟窗口，降低30秒采样及低流量带来的短窗口断点；首次请求前、重启或缺失采样不补零，不连接空白。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "auto",
+                "pointSize": 4
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.95, sum by(le,method,route) (rate(dataflux_http_request_duration_seconds_bucket{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",request_kind=\"api\"}[5m])))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{method}} {{route}}"
+            }
+          ]
+        },
+        {
+          "id": 1112,
+          "title": "接口耗时 P99",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 54,
+            "w": 12,
+            "h": 8
+          },
+          "description": "接口耗时 P99。普通API在滚动窗口内的P99处理耗时，包括认证、主备判断和响应序列化/写入；不含SSE和文件传输，无请求时为N/A。跨Pod先合并桶再计算分位数。使用滚动5分钟窗口，降低30秒采样及低流量带来的短窗口断点；首次请求前、重启或缺失采样不补零，不连接空白。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "auto",
+                "pointSize": 4
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.99, sum by(le,method,route) (rate(dataflux_http_request_duration_seconds_bucket{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",request_kind=\"api\"}[5m])))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{method}} {{route}}"
+            }
+          ]
+        },
+        {
+          "id": 1113,
+          "title": "接口平均耗时",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 62,
+            "w": 12,
+            "h": 8
+          },
+          "description": "接口平均耗时。普通API累计处理时间增量除以请求次数增量，不平均各Pod平均值。无请求时为N/A。使用滚动5分钟窗口，降低30秒采样及低流量带来的短窗口断点；首次请求前、重启或缺失采样不补零，不连接空白。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "auto",
+                "pointSize": 4
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "((sum by(method,route) (rate(dataflux_http_request_duration_seconds_sum{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",request_kind=\"api\"}[5m])) / sum by(method,route) (rate(dataflux_http_request_duration_seconds_count{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",request_kind=\"api\"}[5m]))) and (sum by(method,route) (rate(dataflux_http_request_duration_seconds_count{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",request_kind=\"api\"}[5m])) > 0))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{method}} {{route}}"
+            }
+          ]
+        },
+        {
+          "id": 1114,
+          "title": "接口并发请求",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 62,
+            "w": 12,
+            "h": 8
+          },
+          "description": "接口并发请求。正在执行的普通API请求数，包含正在认证的请求。Gauge直接展示，不做rate；该类请求从未出现时无序列。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "auto",
+                "pointSize": 4
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by(pod) (dataflux_http_requests_in_flight{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",request_kind=\"api\"})",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}}"
+            }
+          ]
+        },
+        {
+          "id": 1115,
+          "title": "SSE 连接数",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 70,
+            "w": 12,
+            "h": 8
+          },
+          "description": "SSE 连接数。尚未结束的事件流请求数；连接存续期间不进入已完成请求计数和耗时直方图。Gauge直接展示，不做rate；该类请求从未出现时无序列。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "auto",
+                "pointSize": 4
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by(pod) (dataflux_http_requests_in_flight{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",request_kind=\"stream\"})",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}}"
+            }
+          ]
+        },
+        {
+          "id": 1116,
+          "title": "文件传输请求数",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 70,
+            "w": 12,
+            "h": 8
+          },
+          "description": "文件传输请求数。当前上传清单或导出CSV的HTTP请求数，不是Worker后台复制任务数。Gauge直接展示，不做rate；该类请求从未出现时无序列。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "auto",
+                "pointSize": 4
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by(pod) (dataflux_http_requests_in_flight{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",request_kind=\"transfer\"})",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "数据库访问",
+      "type": "row",
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 24,
+        "h": 1
+      },
+      "description": "",
+      "options": {},
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 1118,
+          "title": "PostgreSQL 操作速率",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 31,
+            "w": 12,
+            "h": 8
+          },
+          "description": "PostgreSQL 操作速率。PostgreSQL驱动层操作/批次完成速率，不等于用户请求QPS或数据库事务TPS。批量操作按批计数，单独排除连接获取、建连和prepare。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ],
+              "width": 360
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by(pod,pool,operation) (rate(dataflux_database_operations_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",operation!~\"acquire|connect|prepare\",database=\"postgres\"}[$__rate_interval]))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{pool}} / {{operation}}"
+            }
+          ]
+        },
+        {
+          "id": 1119,
+          "title": "PostgreSQL 错误速率",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 31,
+            "w": 12,
+            "h": 8
+          },
+          "description": "PostgreSQL 错误速率。PostgreSQL驱动层错误速率，按固定错误类别区分超时、取消、死锁、序列化失败、约束冲突等；Redis未命中不算错误。包含acquire/connect/prepare，嵌套调用可能分别记录同一故障，不可解读为唯一故障数。缺失样本保留N/A，不补零。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ],
+              "width": 360
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by(pod,pool,operation,error_type) (rate(dataflux_database_errors_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",database=\"postgres\"}[$__rate_interval]))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{pool}} / {{operation}} / {{error_type}}"
+            }
+          ]
+        },
+        {
+          "id": 1120,
+          "title": "Redis 操作速率",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 39,
+            "w": 12,
+            "h": 8
+          },
+          "description": "Redis 操作速率。Redis驱动层操作/批次完成速率，不等于用户请求QPS或数据库事务TPS。批量操作按批计数，单独排除连接获取、建连和prepare。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ],
+              "width": 360
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by(pod,pool,operation) (rate(dataflux_database_operations_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",operation!~\"acquire|connect|prepare\",database=\"redis\"}[$__rate_interval]))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{pool}} / {{operation}}"
+            }
+          ]
+        },
+        {
+          "id": 1121,
+          "title": "Redis 错误速率",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 39,
+            "w": 12,
+            "h": 8
+          },
+          "description": "Redis 错误速率。Redis驱动层错误速率，按固定错误类别区分超时、取消、死锁、序列化失败、约束冲突等；Redis未命中不算错误。包含acquire/connect/prepare，嵌套调用可能分别记录同一故障，不可解读为唯一故障数。缺失样本保留N/A，不补零。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ],
+              "width": 360
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by(pod,pool,operation,error_type) (rate(dataflux_database_errors_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",database=\"redis\"}[$__rate_interval]))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{pool}} / {{operation}} / {{error_type}}"
+            }
+          ]
+        },
+        {
+          "id": 1122,
+          "title": "PostgreSQL 操作耗时 P95",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 47,
+            "w": 12,
+            "h": 8
+          },
+          "description": "PostgreSQL 操作耗时 P95。PostgreSQL驱动操作耗时，含成功和失败。Query计到Rows关闭，含消费结果的时间，不是纯SQL执行时间。排除acquire/connect/prepare；批次整批计时，不把整批耗时复制给每条命令。无操作或缺失样本时为N/A。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ],
+              "width": 360
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.95, sum by(le,pod,pool,operation) (rate(dataflux_database_operation_duration_seconds_bucket{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",operation!~\"acquire|connect|prepare\",database=\"postgres\"}[$__rate_interval])))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{pool}} / {{operation}}"
+            }
+          ]
+        },
+        {
+          "id": 1123,
+          "title": "PostgreSQL 操作耗时 P99",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 47,
+            "w": 12,
+            "h": 8
+          },
+          "description": "PostgreSQL 操作耗时 P99。PostgreSQL驱动操作耗时，含成功和失败。Query计到Rows关闭，含消费结果的时间，不是纯SQL执行时间。排除acquire/connect/prepare；批次整批计时，不把整批耗时复制给每条命令。无操作或缺失样本时为N/A。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ],
+              "width": 360
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.99, sum by(le,pod,pool,operation) (rate(dataflux_database_operation_duration_seconds_bucket{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",operation!~\"acquire|connect|prepare\",database=\"postgres\"}[$__rate_interval])))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{pool}} / {{operation}}"
+            }
+          ]
+        },
+        {
+          "id": 1124,
+          "title": "Redis 操作耗时 P95",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 55,
+            "w": 12,
+            "h": 8
+          },
+          "description": "Redis 操作耗时 P95。Redis驱动操作耗时，含成功和失败。包含连接池等待、驱动重试及网络往返，不是Redis服务端纯执行时间。排除acquire/connect/prepare；批次整批计时，不把整批耗时复制给每条命令。无操作或缺失样本时为N/A。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ],
+              "width": 360
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.95, sum by(le,pod,pool,operation) (rate(dataflux_database_operation_duration_seconds_bucket{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",operation!~\"acquire|connect|prepare\",database=\"redis\"}[$__rate_interval])))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{pool}} / {{operation}}"
+            }
+          ]
+        },
+        {
+          "id": 1125,
+          "title": "Redis 操作耗时 P99",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 55,
+            "w": 12,
+            "h": 8
+          },
+          "description": "Redis 操作耗时 P99。Redis驱动操作耗时，含成功和失败。包含连接池等待、驱动重试及网络往返，不是Redis服务端纯执行时间。排除acquire/connect/prepare；批次整批计时，不把整批耗时复制给每条命令。无操作或缺失样本时为N/A。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ],
+              "width": 360
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.99, sum by(le,pod,pool,operation) (rate(dataflux_database_operation_duration_seconds_bucket{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",operation!~\"acquire|connect|prepare\",database=\"redis\"}[$__rate_interval])))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{pool}} / {{operation}}"
+            }
+          ]
+        },
+        {
+          "id": 1126,
+          "title": "PostgreSQL 获取连接耗时",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 63,
+            "w": 12,
+            "h": 8
+          },
+          "description": "PostgreSQL 获取连接耗时。连接池Acquire耗时P95，包括等待、可能的建连及健康检查。business和projection连接池分别展示，不与SQL耗时相加推导接口耗时。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ],
+              "width": 360
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.95, sum by(le,pod,pool) (rate(dataflux_database_operation_duration_seconds_bucket{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",database=\"postgres\",operation=\"acquire\"}[$__rate_interval])))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{pool}}"
+            }
+          ]
+        },
+        {
+          "id": 1127,
+          "title": "PostgreSQL 连接数",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 63,
+            "w": 12,
+            "h": 8
+          },
+          "description": "PostgreSQL 连接数。各连接池total、idle、acquired、constructing连接数；total包含子状态，不应把各状态相加。只读取本地连接池统计，不触发额外数据库查询；缺失样本保留N/A，不补零。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ],
+              "width": 360
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dataflux_database_pool_connections{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",database=\"postgres\"}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{pool}} / {{state}}"
+            }
+          ]
+        },
+        {
+          "id": 1128,
+          "title": "PostgreSQL 连接池配置",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 71,
+            "w": 12,
+            "h": 8
+          },
+          "description": "PostgreSQL 连接池配置。各PostgreSQL连接池最大连接数。只读取本地连接池统计，不触发额外数据库查询；缺失样本保留N/A，不补零。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ],
+              "width": 360
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dataflux_database_pool_limit{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",database=\"postgres\"}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{pool}}"
+            }
+          ]
+        },
+        {
+          "id": 1129,
+          "title": "PostgreSQL 连接池等待速率",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 71,
+            "w": 12,
+            "h": 8
+          },
+          "description": "PostgreSQL 连接池等待速率。成功Acquire中发生等待的次数每秒速率，不包含失败的连接获取，不是当前等待队列长度。只读取本地连接池统计，不触发额外数据库查询；缺失样本保留N/A，不补零。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ],
+              "width": 360
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "rate(dataflux_database_pool_waits_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",database=\"postgres\"}[$__rate_interval])",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{pool}}"
+            }
+          ]
+        },
+        {
+          "id": 1130,
+          "title": "PostgreSQL 连接获取取消速率",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 79,
+            "w": 12,
+            "h": 8
+          },
+          "description": "PostgreSQL 连接获取取消速率。因上下文取消而失败的Acquire次数每秒速率，包含deadline超时，不是SQL取消次数。只读取本地连接池统计，不触发额外数据库查询；缺失样本保留N/A，不补零。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ],
+              "width": 360
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "rate(dataflux_database_pool_timeouts_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",database=\"postgres\"}[$__rate_interval])",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{pool}}"
+            }
+          ]
+        },
+        {
+          "id": 1131,
+          "title": "Redis 连接数",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 79,
+            "w": 12,
+            "h": 8
+          },
+          "description": "Redis 连接数。各连接池total、idle连接数；total包含idle，不应相加。不包含PubSub专用连接。只读取本地连接池统计，不触发额外数据库查询；缺失样本保留N/A，不补零。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ],
+              "width": 360
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dataflux_database_pool_connections{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",database=\"redis\"}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{pool}} / {{state}}"
+            }
+          ]
+        },
+        {
+          "id": 1132,
+          "title": "Redis 连接池配置",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 87,
+            "w": 12,
+            "h": 8
+          },
+          "description": "Redis 连接池配置。各Redis连接池优先展示MaxActiveConns，未设硬限制时为PoolSize参考值，不保证是硬上限。只读取本地连接池统计，不触发额外数据库查询；缺失样本保留N/A，不补零。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ],
+              "width": 360
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dataflux_database_pool_limit{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",database=\"redis\"}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{pool}}"
+            }
+          ]
+        },
+        {
+          "id": 1133,
+          "title": "Redis 连接池等待速率",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 87,
+            "w": 12,
+            "h": 8
+          },
+          "description": "Redis 连接池等待速率。等待连接的次数每秒速率，不是当前等待队列长度或平均等待时间。只读取本地连接池统计，不触发额外数据库查询；缺失样本保留N/A，不补零。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ],
+              "width": 360
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "rate(dataflux_database_pool_waits_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",database=\"redis\"}[$__rate_interval])",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{pool}}"
+            }
+          ]
+        },
+        {
+          "id": 1134,
+          "title": "Redis 连接池超时速率",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 95,
+            "w": 12,
+            "h": 8
+          },
+          "description": "Redis 连接池超时速率。连接池等待超时次数每秒速率，不是Redis命令超时次数。只读取本地连接池统计，不触发额外数据库查询；缺失样本保留N/A，不补零。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ],
+              "width": 360
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "rate(dataflux_database_pool_timeouts_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",database=\"redis\"}[$__rate_interval])",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{pool}}"
+            }
+          ]
+        },
+        {
+          "id": 1135,
+          "title": "Redis 等待请求数",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 95,
+            "w": 12,
+            "h": 8
+          },
+          "description": "Redis 等待请求数。当前等待Redis连接的请求数，不是连接数或PubSub订阅数。只读取本地连接池统计，不触发额外数据库查询；缺失样本保留N/A，不补零。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ],
+              "width": 360
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dataflux_database_pool_pending_requests{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",database=\"redis\"}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{pool}}"
+            }
+          ]
+        },
+        {
+          "id": 1136,
+          "title": "Redis 平均连接等待",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 103,
+            "w": 12,
+            "h": 8
+          },
+          "description": "Redis 平均连接等待。Server等待Redis连接池空闲连接的平均排队时间，只统计发生等待的连接获取，不是Redis命令耗时、网络延迟或建连耗时。累计等待时间增量除以等待次数增量，以毫秒展示；抓取成功、两项计数器样本均在45秒内且速率有效时，无等待显示0 ms。未配置Redis、指标缺失、样本不足或抓取失败仍为N/A。用于识别连接池争用，结合等待请求数、池连接数和操作耗时判断是并发压力、连接占用过久还是池容量不足，不能仅凭此值判断Redis服务端慢。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ms",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ],
+              "width": 360
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "((((1000 * (((rate(dataflux_database_pool_wait_duration_seconds_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",database=\"redis\"}[$__rate_interval]) / rate(dataflux_database_pool_waits_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",database=\"redis\"}[$__rate_interval])) and (rate(dataflux_database_pool_waits_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",database=\"redis\"}[$__rate_interval]) > 0)) or ((0 * rate(dataflux_database_pool_wait_duration_seconds_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",database=\"redis\"}[$__rate_interval])) and (rate(dataflux_database_pool_wait_duration_seconds_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",database=\"redis\"}[$__rate_interval]) == 0) and (rate(dataflux_database_pool_waits_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",database=\"redis\"}[$__rate_interval]) == 0)))) and ((time() - timestamp(dataflux_database_pool_wait_duration_seconds_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",database=\"redis\"})) >= 0) and ((time() - timestamp(dataflux_database_pool_wait_duration_seconds_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",database=\"redis\"})) <= 45)) and ((time() - timestamp(dataflux_database_pool_waits_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",database=\"redis\"})) >= 0) and ((time() - timestamp(dataflux_database_pool_waits_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\",database=\"redis\"})) <= 45)) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"} == 1))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{pool}}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "gRPC 通信",
+      "type": "row",
+      "gridPos": {
+        "x": 0,
+        "y": 31,
+        "w": 24,
+        "h": 1
+      },
+      "description": "",
+      "options": {},
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 1137,
+          "title": "gRPC 调用速率",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 32,
+            "w": 12,
+            "h": 8
+          },
+          "description": "gRPC 调用速率。注册RPC的启动速率。Connect、ResultStream等长连接只在建立时计一次，不代表流内消息吞吐。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by(pod,exported_service,method,rpc_type) (rate(dataflux_grpc_started_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"}[$__rate_interval]))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{method}} / {{rpc_type}}"
+            }
+          ]
+        },
+        {
+          "id": 1138,
+          "title": "gRPC 活动调用",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 32,
+            "w": 12,
+            "h": 8
+          },
+          "description": "gRPC 活动调用。已开始但尚未结束的RPC/流数量。一个Agent可能同时有多条流，不等于在线Worker数。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dataflux_grpc_active{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{method}} / {{rpc_type}}"
+            }
+          ]
+        },
+        {
+          "id": 1139,
+          "title": "gRPC 底层连接数",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 40,
+            "w": 12,
+            "h": 8
+          },
+          "description": "gRPC 底层连接数。底层gRPC HTTP/2 transport连接数，不是Worker数或RPC/流数；一个连接可承载多个Worker的多条长流，因此连接数小于活动Worker数是正常的。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dataflux_grpc_connections{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}}"
+            }
+          ]
+        },
+        {
+          "id": 1140,
+          "title": "gRPC 建连速率",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 40,
+            "w": 12,
+            "h": 8
+          },
+          "description": "gRPC 建连速率。底层连接建立速率，可辅助识别频繁重连。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "rate(dataflux_grpc_connections_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"}[$__rate_interval])",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}}"
+            }
+          ]
+        },
+        {
+          "id": 1141,
+          "title": "gRPC 消息速率",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 48,
+            "w": 12,
+            "h": 8
+          },
+          "description": "gRPC 消息速率。Server收发消息速率，流未结束也持续累积，适合观察Agent心跳、事件和结果流实际吞吐。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by(pod,exported_service,method,rpc_type,direction) (rate(dataflux_grpc_messages_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"}[$__rate_interval]))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{method}} / {{rpc_type}} / {{direction}}"
+            }
+          ]
+        },
+        {
+          "id": 1142,
+          "title": "gRPC 消息与帧吞吐",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 48,
+            "w": 12,
+            "h": 8
+          },
+          "description": "gRPC 消息与帧吞吐。同图对比两种字节速率：消息为未压缩Protobuf大小；帧为压缩后消息及gRPC framing，不含HTTP/2、TLS和TCP开销，不能等同网卡流量。长流未结束也持续更新。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "Bps",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by(pod,exported_service,method,rpc_type,direction) (rate(dataflux_grpc_message_bytes_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"}[$__rate_interval]))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "消息 {{pod}} / {{method}} / {{rpc_type}} / {{direction}}"
+            },
+            {
+              "refId": "B",
+              "expr": "sum by(pod,exported_service,method,rpc_type,direction) (rate(dataflux_grpc_wire_bytes_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"}[$__rate_interval]))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "帧 {{pod}} / {{method}} / {{rpc_type}} / {{direction}}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "网络流量",
+      "type": "row",
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 24,
+        "h": 1
+      },
+      "description": "",
+      "options": {},
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 1068,
+          "title": "Server 接收流量",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 33,
+            "w": 12,
+            "h": 8
+          },
+          "description": "Server 接收流量。来自kubelet/cAdvisor的Server Pod网络命名空间吞吐，包含HTTP、gRPC、数据库等全部流量。按Deployment owner链筛选，逐Pod/网卡去重，不跨网卡相加以避免隧道重复计数。不按Server容器名过滤，Pod网络通常由pause容器导出。依赖新鲜KSM与cAdvisor样本，缺失为N/A。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "Bps",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "(max by(cluster,namespace,pod,interface) (rate(container_network_receive_bytes_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",pod=~\"${pod}\",interface!=\"lo\"}[$__rate_interval])) and on(cluster,namespace,pod,interface) max by(cluster,namespace,pod,interface) ((time() - timestamp(container_network_receive_bytes_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",pod=~\"${pod}\",interface!=\"lo\"}) >= 0) and (time() - timestamp(container_network_receive_bytes_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",pod=~\"${pod}\",interface!=\"lo\"}) <= 45))) and on(cluster,namespace,pod) (max by(cluster,namespace,pod) (max by(cluster,namespace,pod,owner_name) ((kube_pod_owner{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",owner_kind=\"ReplicaSet\"} and ((time() - timestamp(kube_pod_owner{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",owner_kind=\"ReplicaSet\"})) >= 0) and ((time() - timestamp(kube_pod_owner{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",owner_kind=\"ReplicaSet\"})) <= 45))) * on(cluster,namespace,owner_name) group_left label_replace(max by(cluster,namespace,replicaset) ((kube_replicaset_owner{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",owner_kind=\"Deployment\",owner_name=\"${server_deployment}\"} and ((time() - timestamp(kube_replicaset_owner{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",owner_kind=\"Deployment\",owner_name=\"${server_deployment}\"})) >= 0) and ((time() - timestamp(kube_replicaset_owner{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",owner_kind=\"Deployment\",owner_name=\"${server_deployment}\"})) <= 45))), \"owner_name\", \"$1\", \"replicaset\", \"(.*)\")) == 1)",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{interface}}"
+            }
+          ]
+        },
+        {
+          "id": 1069,
+          "title": "Server 发送流量",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 33,
+            "w": 12,
+            "h": 8
+          },
+          "description": "Server 发送流量。来自kubelet/cAdvisor的Server Pod网络命名空间吞吐，包含HTTP、gRPC、数据库等全部流量。按Deployment owner链筛选，逐Pod/网卡去重，不跨网卡相加以避免隧道重复计数。不按Server容器名过滤，Pod网络通常由pause容器导出。依赖新鲜KSM与cAdvisor样本，缺失为N/A。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "Bps",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "(max by(cluster,namespace,pod,interface) (rate(container_network_transmit_bytes_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",pod=~\"${pod}\",interface!=\"lo\"}[$__rate_interval])) and on(cluster,namespace,pod,interface) max by(cluster,namespace,pod,interface) ((time() - timestamp(container_network_transmit_bytes_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",pod=~\"${pod}\",interface!=\"lo\"}) >= 0) and (time() - timestamp(container_network_transmit_bytes_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",pod=~\"${pod}\",interface!=\"lo\"}) <= 45))) and on(cluster,namespace,pod) (max by(cluster,namespace,pod) (max by(cluster,namespace,pod,owner_name) ((kube_pod_owner{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",owner_kind=\"ReplicaSet\"} and ((time() - timestamp(kube_pod_owner{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",owner_kind=\"ReplicaSet\"})) >= 0) and ((time() - timestamp(kube_pod_owner{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",owner_kind=\"ReplicaSet\"})) <= 45))) * on(cluster,namespace,owner_name) group_left label_replace(max by(cluster,namespace,replicaset) ((kube_replicaset_owner{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",owner_kind=\"Deployment\",owner_name=\"${server_deployment}\"} and ((time() - timestamp(kube_replicaset_owner{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",owner_kind=\"Deployment\",owner_name=\"${server_deployment}\"})) >= 0) and ((time() - timestamp(kube_replicaset_owner{cluster=\"${cluster}\",service=\"${ksm_service}\",namespace=\"${namespace}\",owner_kind=\"Deployment\",owner_name=\"${server_deployment}\"})) <= 45))), \"owner_name\", \"$1\", \"replicaset\", \"(.*)\")) == 1)",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}} / {{interface}}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "rclone 恢复",
+      "type": "row",
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 1
+      },
+      "description": "",
+      "options": {},
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 1154,
+          "title": "最早待核验分配",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 34,
+            "w": 24,
+            "h": 5
+          },
+          "description": "仍占用 Worker 配额的待核验分配中，最早的 attempt 自创建起经过的时间。统计分片或 attempt 为 unknown 的作业，以及已请求取消但尚无 job ID 的 attempt。超过15分钟并持续5分钟触发告警。仅展示有效业务快照，有效空积压为0。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max by(namespace) ((dataflux_rcd_oldest_unresolved_assignment_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",pod=~\"${pod}\"} and on(cluster,environment,namespace,job,instance) ((dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} > 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) >= 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) <= 30) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_business_observation_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1))))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{namespace}}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "description": "DataFlux Server Insight 运行监控。"
+}

@@ -1,0 +1,55 @@
+# ── DataFlux server config (non-secret) ──────────────────────────────────────
+# Secrets (PG DSN, Redis password, rclone credentials) are injected via
+# DATAFLUX_* environment variables sourced from the Secret in 01-secrets.yaml.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dataflux-config
+  namespace: dataflux
+data:
+  dataflux.toml: |
+    [server]
+    addr = ":8080"
+    grpc_addr = ":9090"
+    metrics_addr = ":9091"
+
+    # Optional native monitoring with an existing VictoriaMetrics endpoint.
+    # Set public_url in [server] and business_enabled in [observability] for task history.
+    # [monitoring]
+    # environment = "production"
+    # query_url = "https://vm.example/select/0/prometheus"
+    # query_cluster = "production"
+    # scrape_interval_seconds = 30
+    # server_enabled = true
+    # task_enabled = true
+
+    [auth]
+    disabled = false
+    session_ttl_hours = 8
+    cookie_secure = true
+
+    [auth.iam]
+    issuer = "https://iam.example.com/iam"
+    redirect_url = "https://dataflux.example.com/api/auth/iam/callback"
+    post_logout_redirect_url = "https://dataflux.example.com/login"
+    tenant_name = "example"
+    tenant_id = "your-tenant-id"
+    scopes = "openid profile email"
+    resource_service = "dataflux"
+    resource_region = "*"
+    token_issuer = "iam"
+    bearer_auth_enabled = true
+
+    # postgres.dsn  →  env DATAFLUX_PG_DSN   (from Secret)
+    # redis.addr    →  env DATAFLUX_REDIS_ADDR (from Secret)
+    # redis.pass    →  env DATAFLUX_REDIS_PASS  (from Secret)
+
+    # Workers are dynamic Agent connections and are not configured here.
+
+    [scheduler]
+    # 单个大文件（>256M）使用 multi-thread 分块并行传输（对 S3 等云存储有效）
+    multi_thread_cutoff = "256M"
+    multi_thread_streams = 8
+    # 分片失败后自动重新派发的次数。不配置时默认 3；rclone 单次传输内部已自带
+    # 重试，分片级重试意义有限，设为 0 可完全关闭（失败即标记 failed 待人工处理）。
+    max_shard_retries = 0

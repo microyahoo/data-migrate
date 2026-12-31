@@ -1,0 +1,69 @@
+{
+  "id": null,
+  "uid": "dataflux-home",
+  "title": "DataFlux Home",
+  "schemaVersion": 40,
+  "version": 1,
+  "editable": false,
+  "style": "dark",
+  "timezone": "browser",
+  "tags": [
+    "dataflux"
+  ],
+  "refresh": "",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "label": "数据源",
+        "type": "datasource",
+        "hide": 0,
+        "skipUrlSync": false,
+        "current": {},
+        "query": "prometheus",
+        "refresh": 1,
+        "regex": "",
+        "options": [],
+        "multi": false,
+        "includeAll": false,
+        "allowCustomValue": false
+      }
+    ]
+  },
+  "links": [
+    {
+      "title": "监控首页",
+      "type": "link",
+      "url": "/d/dataflux-home",
+      "keepTime": true,
+      "includeVars": false
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "",
+      "type": "text",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 12
+      },
+      "description": "点击入口进入对应仪表盘，沿用所选数据源和时间范围；不执行指标查询。",
+      "options": {
+        "mode": "html",
+        "content": "<div style=\"width: 100%; padding: 10px 20px;\"><div style=\"font-size: 18px; font-weight: 600; margin-bottom: 28px; text-align: center;\">DataFlux 监控导航</div><div style=\"display: flex; flex-wrap: wrap; gap: 28px; padding: 0 10px;\"><div style=\"flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 15px;\">\n  <div style=\"color: #1890ff; font-size: 15px; text-align: center;\">业务监控</div>\n  <div style=\"height: 4px; background-color: #fa8c16; border-radius: 2px;\"></div>\n  <a href=\"/d/dataflux-overview?var-datasource=${datasource:percentencode}&amp;from=${__from}&amp;to=${__to}\" style=\"display: block; background-color: #ad4e00; color: white; padding: 20px 12px; border-radius: 4px; text-decoration: none; font-size: 15px; font-weight: 600; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1);\">DataFlux Business Overview & Task Details</a>\n  <div style=\"font-size: 13px; line-height: 1.8; text-align: center; opacity: 0.8;\">任务总览、传输字节量、任务状态与传输趋势</div>\n</div>\n<div style=\"flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 15px;\">\n  <div style=\"color: #1890ff; font-size: 15px; text-align: center;\">Server 监控</div>\n  <div style=\"height: 4px; background-color: #1890ff; border-radius: 2px;\"></div>\n  <a href=\"/d/dataflux-server-health?var-datasource=${datasource:percentencode}&amp;from=${__from}&amp;to=${__to}\" style=\"display: block; background-color: #0050b3; color: white; padding: 20px 12px; border-radius: 4px; text-decoration: none; font-size: 15px; font-weight: 600; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1);\">DataFlux Server Insight</a>\n  <div style=\"font-size: 13px; line-height: 1.8; text-align: center; opacity: 0.8;\">副本与运行状态、HTTP、数据库、gRPC与网络流量</div>\n</div>\n<div style=\"flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 15px;\">\n  <div style=\"color: #1890ff; font-size: 15px; text-align: center;\">Worker 监控</div>\n  <div style=\"height: 4px; background-color: #52c41a; border-radius: 2px;\"></div>\n  <a href=\"/d/dataflux-worker-resources?var-datasource=${datasource:percentencode}&amp;from=${__from}&amp;to=${__to}\" style=\"display: block; background-color: #237804; color: white; padding: 20px 12px; border-radius: 4px; text-decoration: none; font-size: 15px; font-weight: 600; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1);\">DataFlux Worker Resources</a>\n  <div style=\"font-size: 13px; line-height: 1.8; text-align: center; opacity: 0.8;\">在线与调度状态、CPU、内存、文件系统、磁盘与网卡</div>\n</div></div></div>"
+      }
+    }
+  ],
+  "description": "DataFlux监控导航：业务、Server与Worker资源。"
+}

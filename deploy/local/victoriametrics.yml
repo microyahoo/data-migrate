@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 30s
+scrape_configs:
+  - job_name: dataflux-metrics
+    static_configs:
+      - targets: ['host.docker.internal:%{METRICS_PORT}']
+        labels:
+          namespace: dataflux
+          cluster: local
+          environment: local
+          pod: dataflux-local

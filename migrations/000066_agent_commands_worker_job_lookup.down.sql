@@ -1,0 +1,1 @@
+DROP INDEX CONCURRENTLY agent_commands_worker_updated_idx;

@@ -1,0 +1,1 @@
+DROP INDEX CONCURRENTLY IF EXISTS agent_commands_worker_upgrade_idx;

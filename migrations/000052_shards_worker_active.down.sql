@@ -1,0 +1,1 @@
+DROP INDEX CONCURRENTLY shards_worker_active_idx;

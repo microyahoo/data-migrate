@@ -1,0 +1,1 @@
+DROP INDEX CONCURRENTLY agent_commands_unsent_shard_expiry_idx;

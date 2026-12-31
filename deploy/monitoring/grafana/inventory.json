@@ -1,0 +1,112 @@
+{
+  "dataflux-overview": {
+    "title": "DataFlux Business Overview & Task Details",
+    "sections": {
+      "业务总览": {
+        "panels": 12,
+        "queries": 12,
+        "design_ids": [
+          "E04"
+        ]
+      },
+      "当前任务": {
+        "panels": 1,
+        "queries": 6,
+        "design_ids": [
+          "E01",
+          "T05"
+        ]
+      },
+      "任务传输趋势": {
+        "panels": 1,
+        "queries": 1,
+        "design_ids": [
+          "T07"
+        ]
+      }
+    }
+  },
+  "dataflux-worker-resources": {
+    "title": "DataFlux Worker Resources",
+    "sections": {
+      "Worker 总览": {
+        "panels": 9,
+        "queries": 16,
+        "design_ids": [
+          "W01",
+          "W02",
+          "W03",
+          "W04",
+          "W05"
+        ]
+      },
+      "Worker 详情": {
+        "panels": 15,
+        "queries": 22,
+        "design_ids": [
+          "W06",
+          "W07",
+          "W08",
+          "W09"
+        ]
+      }
+    }
+  },
+  "dataflux-server-health": {
+    "title": "DataFlux Server Insight",
+    "sections": {
+      "Server 运行": {
+        "panels": 9,
+        "queries": 13,
+        "design_ids": [
+          "E05",
+          "E09",
+          "O08",
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08"
+        ]
+      },
+      "HTTP 接口": {
+        "panels": 12,
+        "queries": 12,
+        "design_ids": []
+      },
+      "数据库访问": {
+        "panels": 19,
+        "queries": 19,
+        "design_ids": []
+      },
+      "gRPC 通信": {
+        "panels": 6,
+        "queries": 7,
+        "design_ids": []
+      },
+      "网络流量": {
+        "panels": 2,
+        "queries": 2,
+        "design_ids": []
+      },
+      "rclone 恢复": {
+        "panels": 1,
+        "queries": 1,
+        "design_ids": []
+      }
+    }
+  },
+  "dataflux-home": {
+    "title": "DataFlux Home",
+    "sections": {
+      "监控导航": {
+        "panels": 1,
+        "queries": 0,
+        "design_ids": []
+      }
+    }
+  }
+}

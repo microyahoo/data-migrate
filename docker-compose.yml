@@ -1,0 +1,115 @@
+# ── 本地开发依赖：PostgreSQL + Redis ─────────────────────────────────────────
+# DataFlux 控制平面直接在宿主机运行（go run / 编译后二进制）。
+# 启动命令：./deploy/local/up.sh
+# 停止命令：./deploy/local/down.sh
+# 清空数据：./deploy/local/reset.sh
+services:
+  victoriametrics:
+    image: ${VM_IMAGE:-victoriametrics/victoria-metrics:v1.122.0}
+    restart: unless-stopped
+    command:
+      - -promscrape.config=/etc/vm/scrape.yml
+      - -retentionPeriod=7d
+      - -search.latencyOffset=1s
+    environment:
+      METRICS_PORT: "${METRICS_PORT:-9091}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:${VM_PORT:-8428}:8428"
+    volumes:
+      - ./deploy/local/victoriametrics.yml:/etc/vm/scrape.yml:ro
+      - dataflux-vmdata:/victoria-metrics-data
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: dataflux-postgres
+    restart: unless-stopped
+    privileged: true
+    environment:
+      POSTGRES_DB:       dataflux
+      POSTGRES_USER:     dataflux
+      POSTGRES_PASSWORD: dataflux123
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - dataflux-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dataflux -d dataflux"]
+      interval: 3s
+      timeout: 5s
+      retries: 15
+
+  redis:
+    image: redis:7-alpine
+    container_name: dataflux-redis
+    restart: unless-stopped
+    # 关闭 RDB 持久化，本地开发够用；如需持久化去掉 --save ""
+    command: redis-server --save "" --loglevel notice
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  # 本地上传清单下载所需的 S3 兼容存储。仅在 `up.sh --s3` 时启动。
+  # 默认使用 Docker Hub 官方镜像；可用 MINIO_IMAGE / MINIO_MC_IMAGE 覆盖。
+  # 2023 版 server 才支持 --console-address / MINIO_ROOT_USER。
+  minio:
+    image: ${MINIO_IMAGE:-minio/minio:RELEASE.2023-03-20T20-16-18Z}
+    container_name: dataflux-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER:     minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "${MINIO_API_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - dataflux-miniodata:/data
+
+  # 一次性任务：等 MinIO 就绪、建桶、开启匿名只读（MinIO 不支持对象 ACL，
+  # 服务端因此以 DATAFLUX_MANIFEST_S3_ACL= 空串运行）。
+  # 由 up.sh 通过 `docker compose run --rm minio-init` 执行。
+  minio-init:
+    # 2021-05 版 mc 提供 `alias set`；匿名读命令仍叫 `policy set`。
+    image: ${MINIO_MC_IMAGE:-minio/mc:RELEASE.2021-05-18T03-39-44Z}
+    depends_on:
+      - minio
+    restart: "no"
+    environment:
+      MINIO_ROOT_USER:     minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+      MANIFEST_S3_BUCKET:  ${MANIFEST_S3_BUCKET:-dataflux-manifests}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        ready=0
+        for i in $$(seq 1 60); do
+          if mc alias set local "http://minio:9000" "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD" >/dev/null 2>&1; then
+            ready=1
+            break
+          fi
+          sleep 1
+        done
+        if [ "$$ready" != "1" ]; then
+          echo "MinIO 未在 60s 内就绪" >&2
+          exit 1
+        fi
+        mc mb --ignore-existing "local/$$MANIFEST_S3_BUCKET"
+        # 2021 版 mc 用 policy set；新版 mc 也支持，失败时回退到 anonymous set。
+        if ! mc policy set download "local/$$MANIFEST_S3_BUCKET" >/dev/null 2>&1; then
+          mc anonymous set download "local/$$MANIFEST_S3_BUCKET"
+        fi
+        echo "bucket $$MANIFEST_S3_BUCKET ready (anonymous download enabled)"
+
+volumes:
+  dataflux-vmdata:
+  dataflux-pgdata:
+    name: dataflux-pgdata
+  dataflux-miniodata:
+    name: dataflux-miniodata

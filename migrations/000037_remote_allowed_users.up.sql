@@ -1,0 +1,1 @@
+ALTER TABLE remotes ADD COLUMN IF NOT EXISTS allowed_users TEXT NOT NULL DEFAULT '[]';

@@ -1,0 +1,5 @@
+BEGIN;
+
+ALTER TABLE tasks ADD COLUMN IF NOT EXISTS multi_thread_streams INT NOT NULL DEFAULT 0;
+
+COMMIT;

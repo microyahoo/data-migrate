@@ -1,0 +1,2438 @@
+{
+  "id": null,
+  "uid": "dataflux-overview-embed",
+  "title": "DataFlux Business Overview & Task Details · Embedded",
+  "schemaVersion": 40,
+  "version": 1,
+  "editable": false,
+  "style": "dark",
+  "timezone": "browser",
+  "tags": [
+    "dataflux"
+  ],
+  "refresh": "",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "label": "数据源",
+        "type": "datasource",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {},
+        "query": "prometheus",
+        "refresh": 1,
+        "regex": "",
+        "options": [],
+        "multi": false,
+        "includeAll": false,
+        "allowCustomValue": false
+      },
+      {
+        "name": "cluster",
+        "label": "cluster",
+        "type": "query",
+        "hide": 2,
+        "skipUrlSync": true,
+        "current": {},
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": {
+          "query": "label_values(up{job=\"dataflux-metrics\",namespace=\"dataflux\"}, cluster)",
+          "refId": "cluster"
+        },
+        "definition": "label_values(up{job=\"dataflux-metrics\",namespace=\"dataflux\"}, cluster)",
+        "refresh": 2,
+        "sort": 1,
+        "regex": "",
+        "multi": false,
+        "includeAll": false,
+        "allValue": null,
+        "options": [],
+        "allowCustomValue": false
+      },
+      {
+        "name": "namespace",
+        "label": "namespace",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": "dataflux",
+          "value": "dataflux"
+        },
+        "query": "dataflux",
+        "options": [
+          {
+            "text": "dataflux",
+            "value": "dataflux",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "job",
+        "label": "job",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": "dataflux-metrics",
+          "value": "dataflux-metrics"
+        },
+        "query": "dataflux-metrics",
+        "options": [
+          {
+            "text": "dataflux-metrics",
+            "value": "dataflux-metrics",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "region",
+        "label": "region",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": ".*",
+          "value": ".*"
+        },
+        "query": ".*",
+        "options": [
+          {
+            "text": ".*",
+            "value": ".*",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "task_type",
+        "label": "task_type",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": ".*",
+          "value": ".*"
+        },
+        "query": ".*",
+        "options": [
+          {
+            "text": ".*",
+            "value": ".*",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "worker_id",
+        "label": "worker_id",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": ".*",
+          "value": ".*"
+        },
+        "query": ".*",
+        "options": [
+          {
+            "text": ".*",
+            "value": ".*",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "pod",
+        "label": "pod",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": ".*",
+          "value": ".*"
+        },
+        "query": ".*",
+        "options": [
+          {
+            "text": ".*",
+            "value": ".*",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "ksm_service",
+        "label": "ksm_service",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": "kube-state-metrics",
+          "value": "kube-state-metrics"
+        },
+        "query": "kube-state-metrics",
+        "options": [
+          {
+            "text": "kube-state-metrics",
+            "value": "kube-state-metrics",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "server_deployment",
+        "label": "server_deployment",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": "dataflux-server",
+          "value": "dataflux-server"
+        },
+        "query": "dataflux-server",
+        "options": [
+          {
+            "text": "dataflux-server",
+            "value": "dataflux-server",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "server_container",
+        "label": "server_container",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": "dataflux-server",
+          "value": "dataflux-server"
+        },
+        "query": "dataflux-server",
+        "options": [
+          {
+            "text": "dataflux-server",
+            "value": "dataflux-server",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "agent_statefulset",
+        "label": "agent_statefulset",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": "dataflux-worker-.*",
+          "value": "dataflux-worker-.*"
+        },
+        "query": "dataflux-worker-.*",
+        "options": [
+          {
+            "text": "dataflux-worker-.*",
+            "value": "dataflux-worker-.*",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "agent_daemonset",
+        "label": "agent_daemonset",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": "dataflux-agent",
+          "value": "dataflux-agent"
+        },
+        "query": "dataflux-agent",
+        "options": [
+          {
+            "text": "dataflux-agent",
+            "value": "dataflux-agent",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "selected_execution_id",
+        "label": "selected_execution_id",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "query": "",
+        "options": [
+          {
+            "text": "",
+            "value": "",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "selected_cluster",
+        "label": "selected_cluster",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "query": "",
+        "options": [
+          {
+            "text": "",
+            "value": "",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "trend_task_type",
+        "label": "任务类型",
+        "type": "custom",
+        "hide": 0,
+        "skipUrlSync": false,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "query": "同步 : sync,归档 : landing,预热 : warmup,洞察 : insight",
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "allowCustomValue": false,
+        "options": [
+          {
+            "text": "All",
+            "value": "$__all",
+            "selected": true
+          },
+          {
+            "text": "同步",
+            "value": "sync",
+            "selected": false
+          },
+          {
+            "text": "归档",
+            "value": "landing",
+            "selected": false
+          },
+          {
+            "text": "预热",
+            "value": "warmup",
+            "selected": false
+          },
+          {
+            "text": "洞察",
+            "value": "insight",
+            "selected": false
+          }
+        ],
+        "description": "仅筛选任务传输趋势，不影响业务总览。"
+      },
+      {
+        "name": "trend_task_owner",
+        "label": "任务创建者",
+        "type": "query",
+        "hide": 0,
+        "skipUrlSync": false,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": {
+          "query": "query_result(max by(owner,owner_display_name) (label_replace(count_over_time(dataflux_task_execution_observable{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${trend_task_type:regex}\",owner!=\"\"}[$__range]), \"owner_display_name\", \"未知创建者\", \"owner_display_name\", \"^$\")))",
+          "refId": "trend_task_owner"
+        },
+        "definition": "query_result(max by(owner,owner_display_name) (label_replace(count_over_time(dataflux_task_execution_observable{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${trend_task_type:regex}\",owner!=\"\"}[$__range]), \"owner_display_name\", \"未知创建者\", \"owner_display_name\", \"^$\")))",
+        "refresh": 2,
+        "sort": 1,
+        "regex": "/owner=\"(?<value>[^\"]+)\".*owner_display_name=\"(?<text>[^\"]+)\"/",
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "options": [],
+        "allowCustomValue": false,
+        "description": "按所选时间范围和任务类型加载创建者，显示姓名、按owner身份筛选，支持多选和全部；不合并同名用户，仅影响任务传输趋势及任务ID候选。"
+      },
+      {
+        "name": "trend_task_id",
+        "label": "任务ID",
+        "type": "query",
+        "hide": 0,
+        "skipUrlSync": false,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": {
+          "query": "query_result(max by(task_id) (count_over_time(dataflux_task_execution_observable{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${trend_task_type:regex}\",owner=~\"${trend_task_owner:regex}\",task_id!=\"\"}[$__range])))",
+          "refId": "trend_task_id"
+        },
+        "definition": "query_result(max by(task_id) (count_over_time(dataflux_task_execution_observable{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${trend_task_type:regex}\",owner=~\"${trend_task_owner:regex}\",task_id!=\"\"}[$__range])))",
+        "refresh": 2,
+        "sort": 1,
+        "regex": "/task_id=\"([^\"]+)\"/",
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "options": [],
+        "allowCustomValue": false,
+        "description": "从所选时间范围内已采集的执行身份指标加载任务ID，随时间和任务类型刷新，支持搜索、多选及全部。候选不保证有有效传输速度；仅筛选传输趋势。"
+      },
+      {
+        "name": "selected_worker_id",
+        "label": "selected_worker_id",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "query": "",
+        "options": [
+          {
+            "text": "",
+            "value": "",
+            "selected": true
+          }
+        ]
+      }
+    ]
+  },
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "title": "业务总览",
+      "type": "row",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "description": "",
+      "options": {},
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 1143,
+      "title": "任务总数",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "description": "任务总数。当前数据库保留的任务记录数，包括未到期定时任务和已结束任务；取消/删除中的记录仍计入，物理删除后移除。重跑不增加任务记录数。不是累计执行次数，不受明细配额影响。状态为数据库status，不等同UI派生的waiting/scanning阶段；仅包含当前数据源环境，不按登录用户权限过滤。库存独立每60秒采集，使用task_inventory有效性和150秒新鲜度门槛；失败立即隐藏旧值，不依赖10秒业务快照。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "N/A",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(max by(region,task_type,status) ((dataflux_tasks{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${task_type}\"} and on(cluster,environment,namespace,job,instance) ((dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"} > 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"}) >= 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"}) <= 150) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_task_inventory_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1)))))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{region}} {{worker_id}} {{state}} {{result}} {{pod}} {{collector}} {{dependency}}"
+        }
+      ]
+    },
+    {
+      "id": 1153,
+      "title": "传输总字节数",
+      "type": "stat",
+      "gridPos": {
+        "x": 6,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "description": "现存任务最近一轮已落库的逻辑传输字节总量，包含终态保留记录，不是历史累计流量或所选时间范围内增量。有分片时使用任务级分片汇总，否则使用任务结果；两者不叠加。洞察扫描量不计入。重试、重跑和物理删除可使总量下降；分片汇总校准及每60秒库存采集存在延迟，不等同实时进度。Server重启不会清零已落库值。校验库存有效性及150秒新鲜度，缺失或失败为N/A，不补零；需升级Server后才有此指标。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "N/A",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(max by(region,task_type,status) ((dataflux_task_inventory_transferred_bytes{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${task_type}\"} and on(cluster,environment,namespace,job,instance) ((dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"} > 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"}) >= 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"}) <= 150) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_task_inventory_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1)))))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{region}} {{worker_id}} {{state}} {{result}} {{pod}} {{collector}} {{dependency}}"
+        }
+      ]
+    },
+    {
+      "id": 1004,
+      "title": "任务失败率",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "description": "所选时间范围内失败执行次数占成功与失败执行总次数的比例，不含取消；不是库存中失败状态任务占比。使用持久化结果Counter，先rate再汇总。范围内无终态样本、样本不足或业务快照无效时显示N/A，不补零；切主时可能受Counter序列切换影响。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "N/A",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "((sum(sum by(region,task_type) (rate(dataflux_task_executions_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${task_type}\",result=\"failed\"}[$__range]))) / sum(sum by(region,task_type,result) (rate(dataflux_task_executions_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${task_type}\",result=~\"success|failed\"}[$__range])))) and on() (sum(sum by(region,task_type,result) (rate(dataflux_task_executions_total{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${task_type}\",result=~\"success|failed\"}[$__range]))) > 0) and on() (count(((dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} > 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) >= 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) <= 30) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_business_observation_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1))) > 0))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{region}} {{worker_id}} {{state}} {{result}} {{pod}} {{collector}} {{dependency}}"
+        }
+      ]
+    },
+    {
+      "id": 1044,
+      "title": "任务平均执行时长",
+      "type": "stat",
+      "gridPos": {
+        "x": 18,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "description": "所选时间范围内成功或失败且起止时间已知的执行平均耗时，不含取消和未知起点的执行。来自持久化执行耗时Histogram的sum/count，先rate再汇总；不是当前运行任务年龄的平均值。无样本或业务快照无效时显示N/A，切主可能影响窗口估计。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "N/A",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "((sum(sum by(region,task_type) (rate(dataflux_task_execution_duration_seconds_sum{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${task_type}\",result=~\"success|failed\"}[$__range]))) / sum(sum by(region,task_type) (rate(dataflux_task_execution_duration_seconds_count{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${task_type}\",result=~\"success|failed\"}[$__range])))) and on() (sum(sum by(region,task_type) (rate(dataflux_task_execution_duration_seconds_count{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${task_type}\",result=~\"success|failed\"}[$__range]))) > 0) and on() (count(((dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} > 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) >= 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) <= 30) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_business_observation_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1))) > 0))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{region}} {{worker_id}} {{state}} {{result}} {{pod}} {{collector}} {{dependency}}"
+        }
+      ]
+    },
+    {
+      "id": 1144,
+      "title": "同步任务数",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 6,
+        "h": 4
+      },
+      "description": "同步任务数。当前数据库保留的任务记录数，包括未到期定时任务和已结束任务；取消/删除中的记录仍计入，物理删除后移除。重跑不增加任务记录数。不是累计执行次数，不受明细配额影响。状态为数据库status，不等同UI派生的waiting/scanning阶段；仅包含当前数据源环境，不按登录用户权限过滤。库存独立每60秒采集，使用task_inventory有效性和150秒新鲜度门槛；失败立即隐藏旧值，不依赖10秒业务快照。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "N/A",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(max by(region,task_type,status) ((dataflux_tasks{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${task_type}\",task_type=\"sync\"} and on(cluster,environment,namespace,job,instance) ((dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"} > 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"}) >= 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"}) <= 150) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_task_inventory_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1)))))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{region}} {{worker_id}} {{state}} {{result}} {{pod}} {{collector}} {{dependency}}"
+        }
+      ]
+    },
+    {
+      "id": 1145,
+      "title": "归档任务数",
+      "type": "stat",
+      "gridPos": {
+        "x": 6,
+        "y": 5,
+        "w": 6,
+        "h": 4
+      },
+      "description": "归档任务数。当前数据库保留的任务记录数，包括未到期定时任务和已结束任务；取消/删除中的记录仍计入，物理删除后移除。重跑不增加任务记录数。不是累计执行次数，不受明细配额影响。状态为数据库status，不等同UI派生的waiting/scanning阶段；仅包含当前数据源环境，不按登录用户权限过滤。库存独立每60秒采集，使用task_inventory有效性和150秒新鲜度门槛；失败立即隐藏旧值，不依赖10秒业务快照。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "N/A",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(max by(region,task_type,status) ((dataflux_tasks{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${task_type}\",task_type=\"landing\"} and on(cluster,environment,namespace,job,instance) ((dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"} > 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"}) >= 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"}) <= 150) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_task_inventory_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1)))))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{region}} {{worker_id}} {{state}} {{result}} {{pod}} {{collector}} {{dependency}}"
+        }
+      ]
+    },
+    {
+      "id": 1146,
+      "title": "预热任务数",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 6,
+        "h": 4
+      },
+      "description": "预热任务数。当前数据库保留的任务记录数，包括未到期定时任务和已结束任务；取消/删除中的记录仍计入，物理删除后移除。重跑不增加任务记录数。不是累计执行次数，不受明细配额影响。状态为数据库status，不等同UI派生的waiting/scanning阶段；仅包含当前数据源环境，不按登录用户权限过滤。库存独立每60秒采集，使用task_inventory有效性和150秒新鲜度门槛；失败立即隐藏旧值，不依赖10秒业务快照。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "N/A",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(max by(region,task_type,status) ((dataflux_tasks{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${task_type}\",task_type=\"warmup\"} and on(cluster,environment,namespace,job,instance) ((dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"} > 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"}) >= 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"}) <= 150) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_task_inventory_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1)))))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{region}} {{worker_id}} {{state}} {{result}} {{pod}} {{collector}} {{dependency}}"
+        }
+      ]
+    },
+    {
+      "id": 1147,
+      "title": "洞察任务数",
+      "type": "stat",
+      "gridPos": {
+        "x": 18,
+        "y": 5,
+        "w": 6,
+        "h": 4
+      },
+      "description": "洞察任务数。当前数据库保留的任务记录数，包括未到期定时任务和已结束任务；取消/删除中的记录仍计入，物理删除后移除。重跑不增加任务记录数。不是累计执行次数，不受明细配额影响。状态为数据库status，不等同UI派生的waiting/scanning阶段；仅包含当前数据源环境，不按登录用户权限过滤。库存独立每60秒采集，使用task_inventory有效性和150秒新鲜度门槛；失败立即隐藏旧值，不依赖10秒业务快照。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "N/A",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(max by(region,task_type,status) ((dataflux_tasks{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${task_type}\",task_type=\"insight\"} and on(cluster,environment,namespace,job,instance) ((dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"} > 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"}) >= 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"}) <= 150) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_task_inventory_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1)))))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{region}} {{worker_id}} {{state}} {{result}} {{pod}} {{collector}} {{dependency}}"
+        }
+      ]
+    },
+    {
+      "id": 1148,
+      "title": "同步任务状态",
+      "type": "piechart",
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 6,
+        "h": 8
+      },
+      "description": "当前该类型任务的数据库状态分布，图例展示任务数和该类型内占比，不是所选时间范围内累计结果。包含终态保留记录；状态不等同UI派生阶段。库存每60秒采集，校验150秒新鲜度及有效性；无效或缺失不补零。全部状态为0表示无任务，不生成虚构扇区。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "N/A",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pending"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "等待中"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "gray"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "importing"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "导入中"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "cyan"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "running"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "运行中"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "completed"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "已完成"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failed"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "失败"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "canceling"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "取消中"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "canceled"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "已取消"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-gray"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "deleting"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "删除中"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "pieType": "donut",
+        "displayLabels": [],
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "values": [
+            "value",
+            "percent"
+          ]
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(status) (max by(region,task_type,status) ((dataflux_tasks{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=\"sync\"} and on(cluster,environment,namespace,job,instance) ((dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"} > 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"}) >= 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"}) <= 150) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_task_inventory_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1)))))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{status}}"
+        }
+      ]
+    },
+    {
+      "id": 1150,
+      "title": "归档任务状态",
+      "type": "piechart",
+      "gridPos": {
+        "x": 6,
+        "y": 9,
+        "w": 6,
+        "h": 8
+      },
+      "description": "当前该类型任务的数据库状态分布，图例展示任务数和该类型内占比，不是所选时间范围内累计结果。包含终态保留记录；状态不等同UI派生阶段。库存每60秒采集，校验150秒新鲜度及有效性；无效或缺失不补零。全部状态为0表示无任务，不生成虚构扇区。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "N/A",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pending"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "等待中"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "gray"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "importing"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "导入中"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "cyan"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "running"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "运行中"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "completed"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "已完成"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failed"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "失败"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "canceling"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "取消中"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "canceled"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "已取消"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-gray"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "deleting"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "删除中"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "pieType": "donut",
+        "displayLabels": [],
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "values": [
+            "value",
+            "percent"
+          ]
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(status) (max by(region,task_type,status) ((dataflux_tasks{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=\"landing\"} and on(cluster,environment,namespace,job,instance) ((dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"} > 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"}) >= 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"}) <= 150) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_task_inventory_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1)))))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{status}}"
+        }
+      ]
+    },
+    {
+      "id": 1151,
+      "title": "预热任务状态",
+      "type": "piechart",
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 6,
+        "h": 8
+      },
+      "description": "当前该类型任务的数据库状态分布，图例展示任务数和该类型内占比，不是所选时间范围内累计结果。包含终态保留记录；状态不等同UI派生阶段。库存每60秒采集，校验150秒新鲜度及有效性；无效或缺失不补零。全部状态为0表示无任务，不生成虚构扇区。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "N/A",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pending"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "等待中"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "gray"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "importing"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "导入中"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "cyan"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "running"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "运行中"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "completed"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "已完成"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failed"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "失败"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "canceling"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "取消中"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "canceled"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "已取消"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-gray"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "deleting"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "删除中"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "pieType": "donut",
+        "displayLabels": [],
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "values": [
+            "value",
+            "percent"
+          ]
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(status) (max by(region,task_type,status) ((dataflux_tasks{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=\"warmup\"} and on(cluster,environment,namespace,job,instance) ((dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"} > 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"}) >= 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"}) <= 150) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_task_inventory_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1)))))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{status}}"
+        }
+      ]
+    },
+    {
+      "id": 1152,
+      "title": "洞察任务状态",
+      "type": "piechart",
+      "gridPos": {
+        "x": 18,
+        "y": 9,
+        "w": 6,
+        "h": 8
+      },
+      "description": "当前该类型任务的数据库状态分布，图例展示任务数和该类型内占比，不是所选时间范围内累计结果。包含终态保留记录；状态不等同UI派生阶段。库存每60秒采集，校验150秒新鲜度及有效性；无效或缺失不补零。全部状态为0表示无任务，不生成虚构扇区。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "N/A",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pending"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "等待中"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "gray"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "importing"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "导入中"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "cyan"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "running"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "运行中"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "completed"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "已完成"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failed"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "失败"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "canceling"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "取消中"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "canceled"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "已取消"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-gray"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "deleting"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "删除中"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "pieType": "donut",
+        "displayLabels": [],
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "values": [
+            "value",
+            "percent"
+          ]
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(status) (max by(region,task_type,status) ((dataflux_tasks{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=\"insight\"} and on(cluster,environment,namespace,job,instance) ((dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"} > 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"}) >= 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"task_inventory\"}) <= 150) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_task_inventory_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1)))))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "interval": "30s",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{status}}"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "当前任务",
+      "type": "row",
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 24,
+        "h": 1
+      },
+      "description": "",
+      "options": {},
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 1051,
+          "title": "当前任务",
+          "type": "table",
+          "gridPos": {
+            "x": 0,
+            "y": 18,
+            "w": 24,
+            "h": 12
+          },
+          "description": "//// · 当前任务。展示已到期排队任务与导入/运行中的当前执行；状态为数据库原始任务状态，不是可观测性或分片状态。任务ID打开DataFlux任务详情。分片数包含当前执行所有逻辑分片；已传输文件数和字节数使用当前执行处理量，不是重试累计流量。任务名和状态需要新版Server身份指标，旧版缺失显示N/A，不猜测名称。排队任务的执行字段未知时不补零。明细受queue/task配额限制，不能以表格行数代替任务库存总数。未到期定时任务、取消/删除中的逐任务明细不在本表枚举。创建者使用owner_display_name；未提供姓名时显示未知，不以IAM编号代替姓名。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "filterable": true
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "任务明细"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "short"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "分片数"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "short"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "已传输文件数"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "short"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "已传输字节数"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "bytes"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "进度"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "传输速度"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "Bps"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "任务 ID"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "打开 DataFlux 任务",
+                        "url": "${__data.fields.task_url:raw}",
+                        "targetBlank": true
+                      }
+                    ]
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "auto"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "task_url"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "创建者"
+                },
+                "properties": [
+                  {
+                    "id": "noValue",
+                    "value": "未知"
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "": {
+                            "text": "未知"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "进度"
+                },
+                "properties": [
+                  {
+                    "id": "min",
+                    "value": 0
+                  },
+                  {
+                    "id": "max",
+                    "value": 1
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "blue"
+                    }
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "gauge",
+                      "mode": "basic",
+                      "valueDisplayMode": "text"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "任务类型"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "sync": {
+                            "text": "同步"
+                          },
+                          "landing": {
+                            "text": "归档"
+                          },
+                          "warmup": {
+                            "text": "预热"
+                          },
+                          "insight": {
+                            "text": "洞察"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "状态"
+                },
+                "properties": [
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "pending": {
+                            "text": "等待中",
+                            "color": "gray"
+                          },
+                          "importing": {
+                            "text": "导入中",
+                            "color": "blue"
+                          },
+                          "running": {
+                            "text": "运行中",
+                            "color": "green"
+                          },
+                          "canceling": {
+                            "text": "取消中",
+                            "color": "orange"
+                          },
+                          "deleting": {
+                            "text": "删除中",
+                            "color": "yellow"
+                          },
+                          "completed": {
+                            "text": "已完成",
+                            "color": "green"
+                          },
+                          "failed": {
+                            "text": "失败",
+                            "color": "red"
+                          },
+                          "canceled": {
+                            "text": "已取消",
+                            "color": "gray"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm",
+            "enablePagination": true,
+            "footer": {
+              "show": false
+            },
+            "sortBy": [
+              {
+                "displayName": "任务 ID",
+                "desc": true
+              }
+            ]
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "((0 * max by(execution_id,task_id,task_url,region,task_type,source_region,destination_region,owner,owner_display_name,task_name,status) ((dataflux_task_execution_observable{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${task_type}\"} and on(cluster,environment,namespace,job,instance) ((dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} > 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) >= 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) <= 30) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_business_observation_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1)))) + 1) or on(task_id) (0 * max by(task_id,task_name,task_url,region,task_type,source_region,destination_region,owner,owner_display_name,status) ((dataflux_task_queue_wait_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${task_type}\"} and on(cluster,environment,namespace,job,instance) ((dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} > 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) >= 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) <= 30) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_business_observation_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1)))) + 1))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "legendFormat": "{{region}} {{worker_id}} {{state}} {{result}} {{pod}} {{collector}} {{dependency}}"
+            },
+            {
+              "refId": "B",
+              "expr": "max by(task_id) (sum by(task_id) (max by(execution_id,task_id,task_url,region,task_type,source_region,destination_region,owner,owner_display_name,state) ((dataflux_task_shards{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${task_type}\"} and on(cluster,environment,namespace,job,instance) ((dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} > 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) >= 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) <= 30) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_business_observation_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1))))))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "legendFormat": "{{region}} {{worker_id}} {{state}} {{result}} {{pod}} {{collector}} {{dependency}}"
+            },
+            {
+              "refId": "C",
+              "expr": "max by(task_id) (max by(execution_id,task_id,task_url,region,task_type,source_region,destination_region,owner,owner_display_name) ((dataflux_task_files_transferred{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${task_type}\"} and on(cluster,environment,namespace,job,instance) ((dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} > 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) >= 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) <= 30) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_business_observation_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1)))))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "legendFormat": "{{region}} {{worker_id}} {{state}} {{result}} {{pod}} {{collector}} {{dependency}}"
+            },
+            {
+              "refId": "D",
+              "expr": "max by(task_id) (max by(execution_id,task_id,task_url,region,task_type,source_region,destination_region,owner,owner_display_name) ((dataflux_task_bytes_transferred{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${task_type}\"} and on(cluster,environment,namespace,job,instance) ((dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} > 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) >= 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) <= 30) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_business_observation_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1)))))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "legendFormat": "{{region}} {{worker_id}} {{state}} {{result}} {{pod}} {{collector}} {{dependency}}"
+            },
+            {
+              "refId": "E",
+              "expr": "max by(task_id) (max by(execution_id,task_id,task_url,region,task_type,source_region,destination_region,owner,owner_display_name) ((dataflux_task_progress_ratio{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${task_type}\"} and on(cluster,environment,namespace,job,instance) ((dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} > 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) >= 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) <= 30) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_business_observation_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1)))))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "legendFormat": "{{region}} {{worker_id}} {{state}} {{result}} {{pod}} {{collector}} {{dependency}}"
+            },
+            {
+              "refId": "F",
+              "expr": "max by(task_id) (max by(task_id) (((dataflux_task_transfer_speed_bytes_per_second{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${task_type}\"} and on(cluster,environment,namespace,job,instance) ((dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} > 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) >= 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) <= 30) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_business_observation_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1))) and on(cluster,environment,namespace,job,instance,task_id) (dataflux_task_transfer_speed_observable{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${task_type}\"} == 1))))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "legendFormat": "{{region}} {{worker_id}} {{state}} {{result}} {{pod}} {{collector}} {{dependency}}"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "joinByField",
+              "options": {
+                "byField": "task_id",
+                "mode": "outer"
+              }
+            },
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "pattern": "^(task_id|task_name|task_type|owner_display_name|source_region|destination_region|status|task_url|task_id|Value.*)$"
+                }
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "renameByName": {
+                  "Value #A": "任务明细",
+                  "Value #B": "分片数",
+                  "Value #C": "已传输文件数",
+                  "Value #D": "已传输字节数",
+                  "Value #E": "进度",
+                  "Value #F": "传输速度",
+                  "owner_display_name": "创建者",
+                  "task_id": "任务 ID",
+                  "task_name": "任务名",
+                  "task_type": "任务类型",
+                  "source_region": "源区域",
+                  "destination_region": "目标区域",
+                  "status": "状态"
+                },
+                "excludeByName": {
+                  "row_key": true,
+                  "Value #A": true
+                },
+                "indexByName": {
+                  "task_id": 0,
+                  "task_name": 1,
+                  "task_type": 2,
+                  "owner_display_name": 3,
+                  "source_region": 4,
+                  "destination_region": 5,
+                  "status": 6,
+                  "Value #B": 7,
+                  "Value #C": 8,
+                  "Value #D": 9,
+                  "Value #E": 10,
+                  "Value #F": 11,
+                  "task_url": 12,
+                  "Value #A": 13
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "任务传输趋势",
+      "type": "row",
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 1
+      },
+      "description": "",
+      "options": {},
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 1009,
+          "title": "任务传输速度",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 19,
+            "w": 24,
+            "h": 14
+          },
+          "description": "逐任务展示各历史采样时刻处于传输或校验阶段的执行速度，不仅限于此刻仍在运行的任务，不按区域汇总Worker速度。右侧图例展示每条曲线在所选时间范围内有效采样点的平均和最大速度；平均值不是传输总字节数除以执行时长，最大值不是采样间隔内未捕获的瞬时峰值，缺失点不按0计入。顶部任务类型和任务ID可多选，默认全部；任务ID候选随所选时间范围和任务类型刷新，仅包含该时段已采集执行身份的任务。两者只影响本图。仅完整可观测的任务发布速度，不可观测或未在传输的时段无采样点，曲线跨空值连接展示（不补零）；连接线不代表该时段真实速度，图例均值/最大值仅统计有效采样点。明细受task配额限制，不作为全量速度总和。图例展示任务名、任务类型与创建者姓名；标签缺失时显示任务名缺失或未知创建者，不代表数据库任务确实未命名，不使用IAM编号。同名任务仍保留独立执行身份，不合并曲线。顶部任务创建者显示姓名、按owner身份筛选，仅影响本图与任务ID候选，不影响业务总览或当前任务表。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "Bps",
+              "noValue": "N/A",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 8,
+                "spanNulls": true,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "showLegend": true,
+              "width": 480,
+              "calcs": [
+                "mean",
+                "max"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "label_replace(label_replace((max by(execution_id,task_id,task_url,region,task_type,source_region,destination_region,owner,owner_display_name) (((dataflux_task_transfer_speed_bytes_per_second{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${trend_task_type:regex}\",owner=~\"${trend_task_owner:regex}\",task_id=~\"${trend_task_id:regex}\"} and on(cluster,environment,namespace,job,instance) ((dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} > 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) >= 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) <= 30) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_business_observation_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1))) and on(cluster,environment,namespace,job,instance,execution_id,task_id,task_url,region,task_type,source_region,destination_region,owner,owner_display_name) (dataflux_task_transfer_speed_observable{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${trend_task_type:regex}\",owner=~\"${trend_task_owner:regex}\",task_id=~\"${trend_task_id:regex}\"} == 1))) * on(execution_id,task_id,task_url,region,task_type,source_region,destination_region,owner,owner_display_name) group_left(task_name) (0 * topk by(execution_id,task_id,task_url,region,task_type,source_region,destination_region,owner,owner_display_name) (1, max by(execution_id,task_id,task_url,region,task_type,source_region,destination_region,owner,owner_display_name,task_name) ((dataflux_task_execution_observable{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",region=~\"${region}\",task_type=~\"${trend_task_type:regex}\",owner=~\"${trend_task_owner:regex}\",task_id=~\"${trend_task_id:regex}\",phase=~\"transferring|verifying\"} and on(cluster,environment,namespace,job,instance) ((dataflux_metrics_collector_enabled{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"} > 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) >= 0) and on(cluster,environment,namespace,job,instance) ((time() - dataflux_metrics_snapshot_last_success_timestamp_seconds{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\",collector=\"business\"}) <= 30) and on(cluster,environment,namespace,job,instance) (up{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1) and on(cluster,environment,namespace,job,instance) (dataflux_business_observation_valid{cluster=\"${cluster}\",namespace=\"${namespace}\",job=\"${job}\"} == 1))))) + 1)), \"task_name\", \"任务名缺失\", \"task_name\", \"^$\"), \"owner_display_name\", \"未知创建者\", \"owner_display_name\", \"^$\")",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "editorMode": "code",
+              "interval": "30s",
+              "format": "time_series",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{task_name}} / {{task_type}} / 创建者：{{owner_display_name}}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "description": "DataFlux Business Overview & Task Details 运行监控。 DataFlux内嵌版：数据源由Server环境配置提供，隐藏选择器不构成访问控制。"
+}

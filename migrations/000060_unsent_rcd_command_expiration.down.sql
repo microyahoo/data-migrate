@@ -1,0 +1,1 @@
+DROP INDEX CONCURRENTLY agent_commands_unsent_rcd_expiry_idx;

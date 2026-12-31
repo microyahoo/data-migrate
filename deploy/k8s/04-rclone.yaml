@@ -1,0 +1,189 @@
+# ── DataFlux Agent + supervised rclone rcd DaemonSet ─────────────────────────
+#
+# 节点亲和性说明
+# ─────────────
+# 只在打了 label  dataflux.io/rclone=true  的节点上部署。
+# 标记命令：
+#   kubectl label node <node-name> dataflux.io/rclone=true
+#
+# 取消标记（rclone pod 会被驱逐）：
+#   kubectl label node <node-name> dataflux.io/rclone-
+#
+# Agent 主动连接稳定的 Service gRPC 地址；当前主节点自动登记 Worker。
+#
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: rclone-worker
+  namespace: dataflux
+  labels:
+    app: rclone-worker
+    app.kubernetes.io/part-of: dataflux
+spec:
+  selector:
+    matchLabels:
+      app: rclone-worker
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+  template:
+    metadata:
+      labels:
+        app: rclone-worker
+        app.kubernetes.io/part-of: dataflux
+    spec:
+      # ── 节点选择器：仅在标记了 dataflux.io/rclone=true 的节点运行 ────────
+      nodeSelector:
+        dataflux.io/rclone: "true"
+
+      # 若节点有污点，需在此添加容忍。例如专用存储节点：
+      # tolerations:
+      #   - key: "dedicated"
+      #     operator: "Equal"
+      #     value: "storage"
+      #     effect: "NoSchedule"
+
+      terminationGracePeriodSeconds: 60
+
+      initContainers:
+        - name: prepare-agent-state
+          image: your-registry/dataflux/agent:latest
+          command: ["/bin/sh", "-c", "chown -R dataflux:dataflux /var/lib/dataflux-agent"]
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - name: agent-state
+              mountPath: /var/lib/dataflux-agent
+
+      containers:
+        - name: agent
+          image: your-registry/dataflux/agent:latest
+          imagePullPolicy: Always
+
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh", "-c", "wget -qO- --post-data='' http://127.0.0.1:9081/drain >/dev/null; sleep 30"]
+
+          ports:
+            - name: rc
+              containerPort: 5572
+              protocol: TCP
+            - name: admin
+              containerPort: 9081
+              protocol: TCP
+
+          env:
+            # ── 调度区域（必填）───────────────────────────────────────────
+            # 必须与 Server 已知的区域标识一致（内置：idc /
+            # volcengine / aliyun / tencent，或运维创建的自定义区域）。
+            # 不设置或设为未知区域时 Agent 可连接但被强制禁止调度。
+            - name: DATAFLUX_AGENT_REGION
+              value: "idc"
+
+            # The runtime environment is an explicit deployment contract.
+            # Cgroup v1/v2 is detected independently by the Agent.
+            - name: DATAFLUX_RUNTIME_ENVIRONMENT
+              value: "container"
+
+            # ── Pod 元数据（由 Downward API 注入）─────────────────────────
+            - name: DATAFLUX_WORKER_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: DATAFLUX_NODE_UID
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+
+            # ── 控制平面地址 ───────────────────────────────────────────────
+            # K8s DNS: <svc>.<ns>.svc.cluster.local
+            - name: DATAFLUX_SERVER_GRPC_ADDR
+              value: "dataflux.dataflux.svc.cluster.local:9090"
+            - name: DATAFLUX_AGENT_STATE_DIR
+              value: "/var/lib/dataflux-agent"
+            - name: DATAFLUX_AGENT_ADMIN_ADDR
+              value: "0.0.0.0:9081"
+            - name: RCLONE_LOG_FILE
+              value: "/var/lib/dataflux-agent/rclone.log"
+            - name: RCLONE_BINARY
+              value: "/usr/local/bin/rclone"
+
+            # ── rclone 日志轮转配置（可选）─────────────────────────────────
+            # 取消注释以启用日志轮转
+            # - name: RCLONE_LOG_MAX_AGE
+            #   value: "7d"
+            # - name: RCLONE_LOG_MAX_BACKUPS
+            #   value: "20"
+            # - name: RCLONE_LOG_MAX_SIZE
+            #   value: "1G"
+            # - name: RCLONE_LOG_COMPRESS
+            #   value: "true"
+
+            # ── rclone RC 认证（来自 Secret）──────────────────────────────
+            - name: RC_USER
+              valueFrom:
+                secretKeyRef:
+                  name: dataflux-secrets
+                  key: rclone-user
+            - name: RC_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: dataflux-secrets
+                  key: rclone-pass
+
+          volumeMounts:
+            - name: agent-state
+              mountPath: /var/lib/dataflux-agent
+
+            # 如需让 rclone 访问宿主机上的本地文件系统，取消此注释：
+            # - name: host-data
+            #   mountPath: /data
+
+          # rclone --metadata restores POSIX ownership and file attributes.
+          # Keep the Agent non-root while granting only the required rights.
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - CHOWN
+                - FOWNER
+
+          # ── 探针 ──────────────────────────────────────────────────────
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: admin
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 12  # 最多等 60s
+
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: admin
+            periodSeconds: 30
+            failureThreshold: 3
+
+          resources:
+            requests:
+              cpu: 200m
+              memory: 256Mi
+            limits:
+              cpu: "4"           # rclone 同步可能 CPU 密集
+              memory: 2Gi
+
+      volumes:
+        - name: agent-state
+          hostPath:
+            path: /var/lib/dataflux-agent
+            type: DirectoryOrCreate
+
+        # 宿主机文件系统挂载（按需开启）
+        # - name: host-data
+        #   hostPath:
+        #     path: /mnt/data
+        #     type: DirectoryOrCreate

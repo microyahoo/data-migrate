@@ -1,0 +1,33 @@
+[agent]
+server_addr = "https://dataflux.example.com"
+worker_id = "worker-hostname"
+node_uid = "machine-id"
+# 调度区域（必填）：必须与 Server 已知的区域标识一致
+# （内置：idc / volcengine / aliyun / tencent，或自定义区域）。
+# 缺失或未知时 Agent 可连接 Server 但会被强制禁止调度。
+region = "idc"
+# 可选：向 Server 上报的本机/Pod IP（对应 --advertised-ip / DATAFLUX_AGENT_ADVERTISED_IP）。
+# 留空时 Server 使用观察到的连接对端 IP，经 NAT/代理转发时可能不是 Pod 自身 IP。
+advertised_ip = ""
+state_dir = "/var/lib/dataflux-agent"
+# 任务清单、分片和差异结果目录；跨 Worker 使用同一绝对路径的共享 NFS/PVC
+worker_dir = "/var/lib/dataflux-agent/work"
+admin_addr = "127.0.0.1:9081"
+version = "dev"
+# Agent 进程日志。json 供采集，console 供本地开发。
+log_level = "info"   # debug | info | warn | error
+log_format = "json"  # json | console
+
+[rclone]
+binary = "/usr/local/lib/dataflux-agent/rclone"
+rc_addr = "127.0.0.1:5572"
+rc_user = ""
+rc_password = ""
+config_file = "/var/lib/dataflux-agent/rclone.conf"
+log_file = "/var/lib/dataflux-agent/logs/rclone/rclone.log"
+# 日志轮转配置（可选）
+# log_max_age = "7d"           # 保留旧日志文件的最长时间（例如 "7d"）
+# log_max_backups = 20         # 保留的旧日志文件最大数量
+# log_max_size = "1G"        # 日志文件轮转前的最大大小（例如 "1G"）
+# log_compress = true          # 是否使用 gzip 压缩轮转后的日志文件
+supervise = true

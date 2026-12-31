@@ -1,0 +1,303 @@
+# ── DataFlux control-plane Deployment ────────────────────────────────────────
+# replicas: 2 with podAntiAffinity ensures one pod per node (active/standby).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dataflux
+  namespace: dataflux
+  labels:
+    app: dataflux
+    app.kubernetes.io/part-of: dataflux
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: dataflux
+  strategy:
+    # The DataFlux server elects a single primary via a Postgres lease and only
+    # that primary is Ready. During a RollingUpdate the new Pod cannot acquire
+    # the lease until the old Pod terminates, while Kubernetes keeps the old Pod
+    # until the new one becomes Ready — a deadlock. Recreate deletes the old Pod
+    # first, releasing the lease, then creates the replacement.
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: dataflux
+        app.kubernetes.io/part-of: dataflux
+    spec:
+      # ── Node互斥: 两个 Pod 不能调度到同一 Node ────────────────────────────
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: dataflux
+              topologyKey: kubernetes.io/hostname  # 以节点主机名为拓扑域
+
+      # preStop(5s) + drain(25s) + buffer = 45s
+      terminationGracePeriodSeconds: 45
+
+      containers:
+        - name: dataflux
+          image: your-registry/dataflux/server:latest   # ← 替换为实际镜像
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+            - name: agent-grpc
+              containerPort: 9090
+              protocol: TCP
+            - name: metrics
+              containerPort: 9091
+              protocol: TCP
+
+          # ── preStop: 先触发 fail-closed + Lease release，再等待 Endpoint 更新 ──
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh", "-c", "kill -TERM 1; sleep 5"]
+
+          # ── 配置文件从 ConfigMap 挂载，Secrets 通过环境变量注入 ──────────
+          envFrom:
+            - configMapRef:
+                name: dataflux-iam
+                optional: true
+          env:
+            # 定时任务的 cron 表达式不带时区后缀，按进程本地时区解释。
+            # 镜像默认已装 tzdata 并设 TZ，这里显式固定，保证 Pod 之间一致。
+            - name: TZ
+              value: Asia/Shanghai
+            - name: DATAFLUX_PG_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: dataflux-secrets
+                  key: pg-dsn
+            - name: DATAFLUX_REDIS_ADDR
+              valueFrom:
+                secretKeyRef:
+                  name: dataflux-secrets
+                  key: redis-addr
+            - name: DATAFLUX_REDIS_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: dataflux-secrets
+                  key: redis-pass
+            - name: DATAFLUX_REDIS_DB
+              valueFrom:
+                secretKeyRef:
+                  name: dataflux-secrets
+                  key: redis-db
+            - name: DATAFLUX_IAM_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: dataflux-secrets
+                  key: iam-client-id
+            - name: DATAFLUX_IAM_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: dataflux-secrets
+                  key: iam-client-secret
+            # 飞书通知可选：Secret 里对应 key 为空时服务端不启用。
+            - name: DATAFLUX_FEISHU_APP_ID
+              valueFrom:
+                secretKeyRef:
+                  name: dataflux-secrets
+                  key: feishu-app-id
+                  optional: true
+            - name: DATAFLUX_FEISHU_APP_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: dataflux-secrets
+                  key: feishu-app-secret
+                  optional: true
+            # 本地上传清单文件下载（可选）。MANIFEST_S3_BUCKET 为空时功能关闭。
+            # 非密钥项由 deploy.sh 从 deploy/.env 生成 ConfigMap
+            # dataflux-manifest-s3；密钥来自 dataflux-secrets。所有引用都是
+            # optional，手工 apply 示例清单时不会阻止 Pod 启动。
+            # 配置说明见 deploy/.env.example 与 docs/manifest-download-design.md 第 9 节。
+            - name: DATAFLUX_MANIFEST_S3_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: dataflux-manifest-s3
+                  key: endpoint
+                  optional: true
+            - name: DATAFLUX_MANIFEST_S3_REGION
+              valueFrom:
+                configMapKeyRef:
+                  name: dataflux-manifest-s3
+                  key: region
+                  optional: true
+            - name: DATAFLUX_MANIFEST_S3_BUCKET
+              valueFrom:
+                configMapKeyRef:
+                  name: dataflux-manifest-s3
+                  key: bucket
+                  optional: true
+            - name: DATAFLUX_MANIFEST_S3_PREFIX
+              valueFrom:
+                configMapKeyRef:
+                  name: dataflux-manifest-s3
+                  key: prefix
+                  optional: true
+            - name: DATAFLUX_MANIFEST_S3_PUBLIC_BASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: dataflux-manifest-s3
+                  key: public-base-url
+                  optional: true
+            # acl 始终由 deploy.sh 写入；空串表示不发 ACL 头，依赖 bucket policy。
+            - name: DATAFLUX_MANIFEST_S3_ACL
+              valueFrom:
+                configMapKeyRef:
+                  name: dataflux-manifest-s3
+                  key: acl
+                  optional: true
+            - name: DATAFLUX_MANIFEST_S3_FORCE_PATH_STYLE
+              valueFrom:
+                configMapKeyRef:
+                  name: dataflux-manifest-s3
+                  key: force-path-style
+                  optional: true
+            # AK/SK 留空时服务端走 SDK 默认凭证链（IRSA / 节点角色）。
+            - name: DATAFLUX_MANIFEST_S3_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dataflux-secrets
+                  key: manifest-s3-access-key
+                  optional: true
+            - name: DATAFLUX_MANIFEST_S3_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dataflux-secrets
+                  key: manifest-s3-secret-key
+                  optional: true
+
+          volumeMounts:
+            - name: config
+              mountPath: /etc/dataflux
+              readOnly: true
+
+          # ── K8s 探针 ──────────────────────────────────────────────────────
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 2
+            failureThreshold: 1
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+
+      volumes:
+        - name: config
+          configMap:
+            name: dataflux-config
+            items:
+              - key: dataflux.toml
+                path: dataflux.toml
+
+---
+# ── Service (ClusterIP) ────────────────────────────────────────────────────
+# rclone DaemonSet pods reach the control plane via:
+#   http://dataflux.dataflux.svc.cluster.local:8080
+apiVersion: v1
+kind: Service
+metadata:
+  name: dataflux
+  namespace: dataflux
+  labels:
+    app: dataflux
+spec:
+  selector:
+    app: dataflux
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+    - name: agent-grpc
+      port: 9090
+      targetPort: agent-grpc
+  type: ClusterIP
+
+---
+# Dedicated h2c backend for the optional external gRPC Ingress. Keeping this
+# separate from the HTTP Service lets Traefik select the upstream protocol
+# without affecting the browser/API routes on port 8080.
+apiVersion: v1
+kind: Service
+metadata:
+  name: dataflux-agent-grpc
+  namespace: dataflux
+  labels:
+    app: dataflux
+    app.kubernetes.io/part-of: dataflux
+spec:
+  selector:
+    app: dataflux
+  ports:
+    - name: agent-grpc
+      port: 9090
+      targetPort: agent-grpc
+      protocol: TCP
+  type: ClusterIP
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dataflux-metrics
+  namespace: dataflux
+  labels:
+    app: dataflux
+    component: metrics
+spec:
+  type: ClusterIP
+  publishNotReadyAddresses: true
+  selector:
+    app: dataflux
+  ports:
+    - name: metrics
+      port: 9091
+      targetPort: metrics
+      protocol: TCP
+
+---
+# ── HorizontalPodAutoscaler (optional) ────────────────────────────────────
+# Uncomment to auto-scale between 2 and 5 replicas based on CPU.
+# Note: podAntiAffinity above requires enough distinct nodes.
+#
+# apiVersion: autoscaling/v2
+# kind: HorizontalPodAutoscaler
+# metadata:
+#   name: dataflux
+#   namespace: dataflux
+# spec:
+#   scaleTargetRef:
+#     apiVersion: apps/v1
+#     kind: Deployment
+#     name: dataflux
+#   minReplicas: 2
+#   maxReplicas: 5
+#   metrics:
+#     - type: Resource
+#       resource:
+#         name: cpu
+#         target:
+#           type: Utilization
+#           averageUtilization: 70

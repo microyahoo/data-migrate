@@ -1,0 +1,13 @@
+apiVersion: 1
+datasources:
+  - name: DataFlux-Prometheus
+    uid: dataflux-vm
+    type: prometheus
+    access: proxy
+    url: https://vm.example.com/select/0/prometheus
+    isDefault: false
+    editable: false
+    jsonData:
+      httpMethod: POST
+      timeInterval: 15s
+      prometheusType: Prometheus
